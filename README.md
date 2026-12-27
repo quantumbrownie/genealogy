@@ -9,6 +9,7 @@ An interactive family tree in a single web page, with no build step.
 - **Paths:** see how any two people are related, step by step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
 - **Birthplaces:** mark who was born outside a country you choose.
+- **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
 
 The family in this repo is invented.
@@ -62,7 +63,20 @@ One JSON file with six parts, each a set of entries by id.
 | `private`, `hide`, `living` | For the shared copy. `private` is a note that is never copied, `hide` leaves the person out, and `living` can be `yes` or `no` |
 | `abroad` | `yes` or `likely`, when no birthplace is recorded |
 
-**`records`**, **`events`**, **`story`** and **`groups`** each list `people` by id. A record with `status: "lead"` is an open question.
+**`records`**, **`events`**, **`story`** and **`groups`** each list `people` by id.
+
+A record with `status: "lead"` is an open question. It shows on the Leads page instead of with the records. These fields are all optional, and decide where it goes:
+
+| Field | Meaning |
+|---|---|
+| `rank` | `top` for the most promising, `dead` for a dead end. Leave it out for the rest |
+| `place` | Position within its `rank`, starting from 1 |
+| `gist` | One line shown in the list. The full `note` opens with a tap |
+| `end` | For a dead end, a few words on why, such as `Someone else` |
+| `needs` | Things only a person can do, as a list of `{"kind": "To ask", "what": "Ask Peter about the photo", "at": 1}`. They are grouped by `kind` and sorted by `at` |
+| `order` | Position among leads with no `rank` |
+
+`build_shared.py` leaves leads out of the shared copy unless you add `--leads`.
 
 ## Settings
 
@@ -72,7 +86,7 @@ One JSON file with six parts, each a set of entries by id.
 |---|---|
 | `title`, `heading`, `badge` | Browser title, page heading, small label beside it |
 | `editable` | `true` turns on editing. See below |
-| `showLeads` | Show open questions on the read-only page |
+| `showLeads` | `true` shows the Leads page when the tree is read-only. Without it, leads are hidden everywhere on the page, but anyone can still read them in `family.json` if you built it with `--leads`. An editable tree always shows them |
 | `nativeLang` | Language code for `native` names, such as `zh` or `el` |
 | `home` | The country for the birthplaces view: `name`, a `match` pattern, and `since`, a year before which nobody is assumed to be born there |
 | `places` | Extra map places, as `[name, country code, latitude, longitude]` |

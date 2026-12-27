@@ -24,7 +24,7 @@ a{color:var(--accent)}[hidden]{display:none!important}
 header{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px;pointer-events:none}
 body:not([data-v=tree]):not([data-v=places]) header{background:linear-gradient(var(--bg) 92%,transparent)}header>*{pointer-events:auto}header button{padding:0 14px}#fchip{margin-right:auto}.foc:not([data-v=tree]) #fchip,.foc[data-v=tree] header h1{display:none}#chip,#fchip{margin-right:auto;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}#chip span,#fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header h1{font-size:23px;margin-right:auto;font-style:italic}
 nav{position:fixed;z-index:6;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:3px;max-width:calc(100vw - 16px);box-shadow:0 4px 18px #0002}
-nav button{padding:0 clamp(9px,2.8vw,17px);font-size:15px;color:var(--dim)}nav button[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
+nav button{padding:0 clamp(9px,2.8vw,17px);font-size:15px;color:var(--dim)}nav button[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}@media(max-width:430px){nav button{padding:0 clamp(5px,2vw,9px)}}
 main>section{position:absolute;inset:0}.page{overflow-y:auto;padding:84px max(16px,5vw) 120px}.page>div{max-width:900px;margin:auto}
 #fan,#map{display:block;width:100%;height:100%;touch-action:none}
 .zoom{position:absolute;right:16px;bottom:84px;display:grid;gap:6px}.zoom button{width:44px;padding:0;font-size:20px;background:var(--card);border:1px solid var(--line)}
@@ -57,12 +57,15 @@ main>section{position:absolute;inset:0}.page{overflow-y:auto;padding:84px max(16
 .lede{color:var(--dim);max-width:62ch}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}.doc{text-align:left;padding:0;border-radius:4px;display:block}.doc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}.doc b{display:block;margin-top:8px}
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:28px 20px;color:var(--dim)}
-.lead{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:5px}.lead h3{font-size:21px}.meta{color:var(--dim);font-size:14.5px}
+.meta{color:var(--dim);font-size:14.5px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.jump span{color:var(--dim);margin-left:7px;font-variant-numeric:tabular-nums}
+#leads section{scroll-margin-top:0}#leads h2.b{margin:44px 0 4px}#leads .q{display:block;width:100%;text-align:left;border-radius:0;border-top:1px solid var(--line);padding:15px 4px}#leads .q:hover{background:color-mix(in srgb,var(--line) 35%,transparent)}#leads .q b{display:block;font:500 20px/1.22 var(--serif);max-width:34em}#leads .q p{margin-top:4px;max-width:66ch}#leads .q .tag{margin-top:8px}#leads .q p.do{color:var(--dim);font-size:15px}#leads h3{font-size:20px;margin:26px 0 8px}#leads h3+.q{border-top-width:2px}#leads .act b{font:500 16px/1.4 Figtree,"PingFang SC","Noto Sans SC",system-ui,sans-serif}#leads .act p{color:var(--dim);font-size:14.5px;margin-top:2px}#leads .lede{margin-bottom:14px}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:11px;padding:1px 9px;border:1px solid var(--line);width:max-content;max-width:100%}.tag.confirmed{background:var(--q1);border-color:transparent}.tag.unsure,.tag.lead{border-style:dashed;border-color:var(--dim)}
 .ev{display:grid;grid-template-columns:clamp(88px,20vw,170px) 1fr;gap:18px;padding-bottom:34px}.ev time{font:400 clamp(20px,4vw,31px)/1.1 var(--serif);text-align:right}.ev>div{border-left:1px solid var(--line);padding-left:20px;position:relative;display:grid;gap:6px;align-content:start}.ev>div::before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--accent)}.ev.lead0>div::before{background:var(--bg);border:1.5px solid var(--dim)}.ev h3{font-size:22px}
 .chap{font:18px/1.62 var(--serif);max-width:62ch;margin:0 auto 60px;display:grid;gap:16px}.chap h2{font-size:32px}.chap .meta{font-style:italic;font-size:17px;color:var(--accent)}.chap a{font-family:Figtree,sans-serif;font-size:14.5px}
 </style>
-<section id="v-records" class="page" hidden><div><div class="top"><h2>Records</h2><button class="pri" id="addrec">Add a photo or document</button></div><div class="grid" id="docs"></div><div id="leadbox"><h2 class="b">Where to look next</h2><p class="lede">Open questions, and sources that could answer them.</p><div id="leads"></div></div></div></section>
+<section id="v-records" class="page" hidden><div><div class="top"><h2>Records</h2><button class="pri" id="addrec">Add a photo or document</button></div><div class="grid" id="docs"></div></div></section>
+<section id="v-leads" class="page" hidden><div><div class="top"><h2>Leads</h2></div><p class="lede" id="ldn"></p><div class="jump" id="ldj"></div><div id="leads"></div></div></section>
 <section id="v-timeline" class="page" hidden><div><div class="top"><h2>Time</h2><div class="seg" role="group" aria-label="Show"><button id="tl">Lives</button><button id="te">Events</button></div></div><div id="lifebox"><p class="lede">Each line is one life. It fades where a date is missing or only estimated.</p><div class="legend" id="leg1"></div><svg id="axis" aria-hidden="true"></svg><svg id="lives" aria-label="Lifespans of everyone in the tree"></svg></div><div id="evbox"><p style="margin-bottom:26px"><button class="sec" id="addev">Add an event</button></p><div id="events"></div></div></div></section>
 <section id="v-places" hidden><svg id="map" aria-label="Map of family places"></svg><div id="maptop"><div class="legend" id="leg2"></div><p id="mapnote"></p></div><div id="years"><button id="play" aria-label="Play the years">▶</button><div><p id="ycap"></p><div id="yscrub"><svg id="yhist" aria-hidden="true"></svg><input id="yr" type="range" aria-label="Year"></div></div></div><div class="zoom"><button id="mi" aria-label="Zoom in">+</button><button id="mo" aria-label="Zoom out">−</button><button id="mf" aria-label="Fit all places">⤢</button></div></section>
 <section id="v-story" class="page" hidden><div id="story"></div></section>
@@ -383,7 +386,7 @@ function editPerson(s,v){const p=v||S.people[s]||{},kids=S.people[s+'f']||S.peop
   async v=>{await db.doc('people/'+s).set({...S.people[s],...v});return()=>person(s)},S.people[s]&&s!='r'&&!kids?del('people/'+s,close):null)}
 const who=()=>[['','Nobody yet'],...Object.keys(S.people).sort((a,b)=>a.length-b.length).map(s=>[s,S.people[s].name||rel(s)])];
 function record(id){const r=S.records[id];if(!r)return;opened=['d',id];draft=null;const src=r.asset?picture(r.asset):null;
- show(el('p',{class:'meta'},[r.kind,r.when].filter(Boolean).join(' · ')),el('h2',{},r.title||'Untitled'),r.status=='lead'?tag('lead'):null,src?el('a',{href:src,target:'_blank',rel:'noopener'},el('img',{src,alt:r.title||'Record'})):null,r.note?el('p',{style:'white-space:pre-wrap;margin-top:12px'},r.note):null,r.text?[el('h3',{},'What it says'),el('p',{style:'white-space:pre-wrap'},r.text)]:null,link(r.url),priv(r),(r.people||[]).filter(s=>S.people[s]).map(s=>el('button',{class:'li',onclick:()=>person(s)},S.people[s].name)),ADD&&r.status!='lead'?el('div',{class:'row'},el('button',{class:'pri',onclick:()=>editRecord(id)},'Edit')):null)}
+ show(el('p',{class:'meta'},[r.kind,r.when].filter(Boolean).join(' · ')),el('h2',{},r.title||'Untitled'),r.status=='lead'?ends(r)||tag('lead'):null,src?el('a',{href:src,target:'_blank',rel:'noopener'},el('img',{src,alt:r.title||'Record'})):null,r.note?el('p',{style:'white-space:pre-wrap;margin-top:12px'},r.note):null,r.text?[el('h3',{},'What it says'),el('p',{style:'white-space:pre-wrap'},r.text)]:null,r.needs?.length?[el('h3',{},'What it needs'),...r.needs.map(n=>el('p',{style:'margin-top:6px'},n.what))]:null,link(r.url),priv(r),(r.people||[]).filter(s=>S.people[s]).map(s=>el('button',{class:'li',onclick:()=>person(s)},S.people[s].name)),ADD&&r.status!='lead'?el('div',{class:'row'},el('button',{class:'pri',onclick:()=>editRecord(id)},'Edit')):null)}
 function editRecord(id,s,v){const r=v||S.records[id]||{};
  const file=!id&&el('label',{},'Photo or scan',assets?el('input',{type:'file',id:'f-file',name:'file',accept:'image/jpeg,image/png,image/webp'}):el('span',{},'Uploads aren’t available in this view. You can still save the details.'));
  form('record',id,id?'Edit record':'Add a record',[file,fld('title','What is it?',r.title,{req:1,ph:'e.g. a wedding photo'}),fld('when','Date',r.when,{ph:'1946, or 1940s'}),fld('person','Who is it about?',v?.person??r.people?.[0]??s,{opts:who()}),fld('note','What do you know about it?',r.note,{area:1}),fld('text','Text on it, if you can read it',r.text,{area:1}),keep(r),hide(r.hide)],
@@ -409,11 +412,24 @@ function drawLives(){const w=$('lives').clientWidth;if(!w)return;const L=d3.sele
   const T=g.append('text').attr('y',y-9);T.append('tspan').text(p.name);const yy=years(p);if(yy)T.append('tspan').attr('class','y').attr('dx',7).text(yy);
   const len=T.node().getComputedTextLength();T.attr('x',Math.max(2,Math.min(X,w-14-len)))}}
 
+/* Leads: a record with status "lead". rank sorts it into "top" or "dead", gist sums it up, and needs lists what only a person can do. */
+const ends=r=>r.rank=='dead'?el('span',{class:'tag lead'},r.end||'Dead end'):null;
+function leadPage(L){const by=k=>(a,b)=>(a[1][k]??1e4)-(b[1][k]??1e4)||(a[1].order||0)-(b[1].order||0),rank=k=>L.filter(([,r])=>r.rank==k).sort(by('place'));
+ const top=rank('top'),dead=rank('dead'),acts=L.flatMap(([id,r])=>(r.needs||[]).map(n=>({id,r,...n}))).sort((a,b)=>(a.at??1e4)-(b.at??1e4)),kinds=[...new Set(acts.map(a=>a.kind||'Other'))],rest=L.filter(([,r])=>!['top','dead'].includes(r.rank)&&!r.needs?.length).sort(by('order'));
+ const q=([id,r],...k)=>el('button',{class:'q',onclick:()=>record(id)},el('b',{},r.title||'Untitled'),r.gist?el('p',{},r.gist):null,k);
+ const parts=[['ltop','Most promising','Best first. Tap one for the detail.',top.map(e=>q(e,e[1].needs?.length?el('span',{class:'tag'},'Needs a person'):null))],
+  ['lneed','Needs a person','Things that can’t be looked up from here.',kinds.flatMap(k=>[el('h3',{},k),...acts.filter(a=>(a.kind||'Other')==k).map(a=>el('button',{class:'q act',onclick:()=>record(a.id)},el('b',{},a.what),el('p',{},'For: '+(a.r.title||'Untitled'))))]),acts.length],
+  ['ldead','Dead ends','Kept so nobody follows them twice.',dead.map(e=>q(e,ends(e[1])))],
+  ['lrest',top.length||dead.length||acts.length?'Still open':'Open questions',top.length||dead.length||acts.length?'Less promising, or less urgent.':'Sources that could answer them.',rest.map(e=>q(e,e[1].gist?null:el('p',{class:'do'},[e[1].kind,e[1].when].filter(Boolean).join(' · '))))]].filter(p=>p[3].length);
+ $('ldn').textContent=L.length?`${L.length} ${L.length==1?'question':'questions'} on file.`:'No open questions.';
+ $('ldj').replaceChildren(...parts.length>1?parts.map(([id,t,,k,n])=>el('button',{class:'sec',onclick:()=>{const c=$('v-leads'),y=$(id).getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-84;c.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}},t,el('span',{},n??k.length))):[]);
+ $('leads').replaceChildren(...parts.map(([id,t,d,k])=>el('section',{id},el('h2',{class:'b'},t),el('p',{class:'lede'},d),k)))}
+
 /* Lists */
 function lists(){
  const rs=Object.entries(S.records),mine=rs.filter(([,r])=>r.status!='lead');
  $('docs').replaceChildren(...mine.length?mine.map(([id,r])=>el('button',{class:'doc',onclick:()=>record(id)},r.asset?el('img',{src:picture(r.asset),alt:'',loading:'lazy',style:r.portrait?'object-position:50% 14%':''}):null,el('b',{},r.title||'Untitled'),el('span',{class:'meta'},[r.when,(r.people||[]).map(s=>S.people[s]?.name).filter(Boolean).join(', ')].filter(Boolean).join(' · ')))):[el('div',{class:'empty',style:'grid-column:1/-1'},'No family documents yet. Old photos, certificates, letters and gravestones all belong here.')]);
- $('leads').replaceChildren(...rs.filter(([,r])=>r.status=='lead').sort((a,b)=>(a[1].order||0)-(b[1].order||0)).map(([,r])=>el('div',{class:'lead'},el('h3',{},r.title),el('p',{class:'meta'},[r.kind,r.when].filter(Boolean).join(' · ')),el('p',{},r.note),el('p',{},link(r.url,'Open the source')))));
+ leadPage(rs.filter(([,r])=>r.status=='lead'));
  const ev=Object.entries(S.events).map(([id,e])=>({id,...e}));
  for(const[s,p]of Object.entries(S.people)){if(yr(p.born))ev.push({when:p.born,title:p.name+' is born',place:p.birthPlace,sure:p.sure,people:[s]});if(yr(p.died))ev.push({when:p.died,title:p.name+' dies',place:p.deathPlace,sure:p.sure,people:[s]})}
  if(sel)for(let i=ev.length;i--;)if(!(ev[i].people||[]).some(inn))ev.splice(i,1);
@@ -468,9 +484,9 @@ function fitMap(){if(!pins.length)return;const c=$('map'),w=c.clientWidth,h=c.cl
 $('mi').onclick=()=>map.transition().call(MZ.scaleBy,1.7);$('mo').onclick=()=>map.transition().call(MZ.scaleBy,1/1.7);$('mf').onclick=fitMap;
 
 /* Views */
-const V=['tree','records','timeline','places','story'],nav=document.querySelector('nav');let view='tree';
+const V=['tree','records','leads','timeline','places','story'],nav=document.querySelector('nav');let view='tree';
 nav.append(...V.map(v=>el('button',{'data-v':v,onclick:()=>go(v)},v=='timeline'?'Time':v[0].toUpperCase()+v.slice(1))));
-function go(v){if(!V.includes(v))v='tree';view=v;document.body.dataset.v=v;if(v!='places')stop();for(const x of V)$('v-'+x).hidden=x!=v;for(const b of nav.children)b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(location.hash.slice(1)!=v)try{history.replaceState(null,'','#'+v)}catch{}if(v=='places')drawMap();if(v=='tree')setTree(tview);if(v=='timeline')setT(tmode)}
+function go(v){if(!V.includes(v)||nav.children[V.indexOf(v)].hidden)v='tree';view=v;document.body.dataset.v=v;if(v!='places')stop();for(const x of V)$('v-'+x).hidden=x!=v;for(const b of nav.children)b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(location.hash.slice(1)!=v)try{history.replaceState(null,'','#'+v)}catch{}if(v=='places')drawMap();if(v=='tree')setTree(tview);if(v=='timeline')setT(tmode)}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));go(location.hash.slice(1));
 let fitted=0,sz='';const ro=new ResizeObserver(()=>{const c=$('fan'),n=c.clientWidth+'x'+c.clientHeight;if(c.clientWidth&&n!=sz){sz=n;drawFan();fit()}});ro.observe($('fan'));let bw=0;new ResizeObserver(()=>{const w=$('rows').clientWidth;if(w&&w!=bw)bw=w,drawBr()}).observe($('br'));document.fonts?.ready.then(()=>drawBr());let lw=0;new ResizeObserver(()=>{const w=$('lifebox').clientWidth;if(w&&w!=lw)lw=w,drawLives();if(view=='places'&&spots.size)hist()}).observe(document.body);
 
@@ -479,9 +495,9 @@ let queued;const refresh=()=>{ovMemo.clear();clearTimeout(queued);queued=setTime
 const settle=c=>{CFG=c||{};ADD=!!CFG.editable;NEAR=CFG.near||{};try{HOME=CFG.home?.match?new RegExp(CFG.home.match,'i'):null}catch{HOME=null}
  const t=CFG.title||'Family tree';document.title=t;$('ttl').textContent=CFG.heading||'Family tree';$('badge').hidden=!CFG.badge;$('badge').textContent=CFG.badge||'';
  $('ozn').textContent='Born in '+homeName();$('ov').hidden=!HOME;if(!HOME)ovOn=false;ovShow();
- $('addrec').hidden=$('addev').hidden=!ADD;$('leadbox').hidden=!ADD&&!CFG.showLeads;
+ $('addrec').hidden=$('addev').hidden=!ADD;nav.querySelector('[data-v=leads]').hidden=!ADD&&!CFG.showLeads;go(view);
  if(CFG.mapCentre!=null)proj.rotate([-CFG.mapCentre,0])};
-const openFile=()=>fetch('family.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.assign(S,d);refresh()}).catch(()=>{$('status').textContent='The family didn’t load. Please reload the page.'});
+const openFile=()=>fetch('family.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!CFG.showLeads)d.records=Object.fromEntries(Object.entries(d.records||{}).filter(([,r])=>r.status!='lead'));Object.assign(S,d);refresh()}).catch(()=>{$('status').textContent='The family didn’t load. Please reload the page.'});
 const boot=async h=>{
  if(h?.draft){const{kind,id,v}=h.draft;const w=()=>{kind=='person'?editPerson(id,v):kind=='kin'?editKin(id,v):kind=='record'?editRecord(id,null,v):editEvent(id,v);draft=h.draft};setTimeout(w,1200)}
  db=await window.claude?.use?.('db');if(!db){$('status').textContent='Couldn’t open the saved family data. Editing needs the page to be a Claude artifact with a database. Sign in and reload.';return}
