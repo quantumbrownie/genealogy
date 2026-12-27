@@ -168,6 +168,7 @@
    "sure": "unsure",
    "maiden": "Hannah Trewin",
    "born": "c. 1845",
+   "birthLikely": "England",
    "abroad": "likely",
    "died": "1901",
    "deathPlace": "Bendigo, Victoria, Australia"
@@ -228,6 +229,7 @@
    "sex": "m",
    "sure": "confirmed",
    "born": "1925",
+   "birthLikely": "Italy",
    "died": "2003",
    "order": 6,
    "spouse": "Anna Furlan"

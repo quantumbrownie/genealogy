@@ -22,7 +22,7 @@ people = {
  'rfffm': P('Jane Ashgrove', maiden='Jane Pellow', born='1870', died='1944', birthPlace='Bendigo, Victoria, Australia', deathPlace='Ballarat, Victoria, Australia'),
  'rfffff': P('Josiah Ashgrove', 'unsure', born='c. 1838', lives='Norwich, England', notes='Very likely Samuel’s father. The names and the place match, but no record joins them yet.'),
  'rfffmf': P('William Pellow', born='1841', died='1909', birthPlace='Falmouth, Cornwall, England', deathPlace='Bendigo, Victoria, Australia', work='Miner'),
- 'rfffmm': P('Hannah Pellow', 'unsure', maiden='Hannah Trewin', born='c. 1845', abroad='likely', died='1901', deathPlace='Bendigo, Victoria, Australia'),
+ 'rfffmm': P('Hannah Pellow', 'unsure', maiden='Hannah Trewin', born='c. 1845', birthLikely='England', abroad='likely', died='1901', deathPlace='Bendigo, Victoria, Australia'),
 }
 K = lambda name, under, sex, sure='confirmed', **k: {'name': name, 'under': under, 'sex': sex, 'sure': sure, **k}
 kin = {
@@ -31,7 +31,7 @@ kin = {
  'tess': K('Tess Ashgrove', 'peter', 'f', 'told', born='1990', order=3),
  'olive': K('Olive Ashgrove', 'rfff', 'f', born='1927', died='1930', order=4, notes='Died of diphtheria, aged two.'),
  'george': K('George Ashgrove', 'rffff', 'm', born='1895', died='1917', order=5, birthPlace='Ballarat, Victoria, Australia', deathPlace='Belgium'),
- 'marco': K('Marco Moretti', 'rmff', 'm', born='1925', died='2003', order=6, spouse='Anna Furlan'),
+ 'marco': K('Marco Moretti', 'rmff', 'm', born='1925', birthLikely='Italy', died='2003', order=6, spouse='Anna Furlan'),
  'livia': K('Livia Moretti', 'marco', 'f', 'told', born='1956', order=7),
  'maria': K('Maria Vourla', 'rmmf', 'f', 'unsure', born='c. 1930', died='1941', order=8, half=True, notes='From Nikos’s first marriage.'),
  'ernest': K('Ernest Ashgrove', 'rffff', 'm', 'lead', born='1901', order=9, notes='A name in a hotel register. Nothing links him to the family yet.'),

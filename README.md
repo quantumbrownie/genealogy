@@ -10,7 +10,7 @@ An interactive family tree in a single web page, with no build step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
 - **Human verified:** on a tree you can edit, tag each link you have checked yourself, so it stands apart from the rest.
 - **Birthplaces:** mark who was born outside a country you choose.
-- **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`.
+- **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`. A country someone was only probably born in shows as dots.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
 
@@ -59,6 +59,7 @@ One JSON file with six parts, each a set of entries by id.
 | `name`, `maiden`, `native` | Name, name at birth, name in another script |
 | `born`, `died` | Free text, such as `21 Jul 1863`, `c. 1830` or `after 1851` |
 | `birthPlace`, `deathPlace`, `lives` | `Town, region, country` |
+| `birthLikely` | The country they were probably born in, when no record says. Shown as probable, and ignored once `birthPlace` is filled in |
 | `sure` | `confirmed`, `told` (family memory), `unsure` (striped) or `lead` (no link found yet) |
 | `notes`, `work`, `rec` | Text, occupation, ids of records |
 | `sex`, `spouse`, `order`, `half` | For kin. `half` means the other parent is someone else |
