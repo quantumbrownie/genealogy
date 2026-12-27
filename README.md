@@ -101,6 +101,7 @@ The page can edit itself when it runs as a [Claude](https://claude.ai) artifact 
 
 **Human verified links.** Open someone and tap **Verify** beside a parent, child, husband or wife. A tick then shows on that link in all four views, and tapping again removes it. This is separate from `sure`, which says what the evidence shows. The tag says a person has looked.
 
+- The **Human verified** switch on the tree shows or hides every tick, button and group at once. Each viewer's choice is remembered in their own browser. A read-only page has the switch only when there are ticks to show.
 - Each tag is an entry in a `checks` collection in the database, with `people` (the two ids), `names` and `on` (the date). If either name changes later, the button says **Check again** and the tick goes.
 - Only the button should add them. A script or an AI helping with the tree should never write to `checks`.
 - `build_shared.py` copies the ticks to the shared copy, view only, without the dates. It leaves out any whose names have changed since, or where either person isn't in the shared copy.
