@@ -1,0 +1,16 @@
+{
+  "title": "The Ashgrove family (sample)",
+  "heading": "Family tree",
+  "badge": "Sample",
+  "editable": false,
+  "showLeads": true,
+  "nativeLang": "el",
+  "mapCentre": 140,
+  "home": {
+    "name": "Australia",
+    "match": "Australia|Victoria|Tasmania|Queensland|New South Wales",
+    "since": 1788
+  },
+  "near": { "fernhollow": "ballarat" },
+  "places": [["Patras", "GR", 38.25, 21.73]]
+}

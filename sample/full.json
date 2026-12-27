@@ -1,0 +1,360 @@
+{
+ "people": {
+  "r": {
+   "name": "Robin Ashgrove",
+   "sure": "told",
+   "born": "1994",
+   "birthPlace": "Ballarat, Victoria, Australia",
+   "notes": "The centre of this sample tree. Everyone here is invented."
+  },
+  "rf": {
+   "name": "Daniel Ashgrove",
+   "sure": "told",
+   "born": "1962",
+   "birthPlace": "Ballarat, Victoria, Australia",
+   "work": "Bus driver"
+  },
+  "rm": {
+   "name": "Sofia Moretti",
+   "sure": "told",
+   "born": "1965",
+   "birthPlace": "Melbourne, Australia",
+   "work": "Vet"
+  },
+  "rff": {
+   "name": "Walter Ashgrove",
+   "sure": "confirmed",
+   "born": "3 May 1931",
+   "died": "12 Sep 2009",
+   "birthPlace": "Ballarat, Victoria, Australia",
+   "deathPlace": "Ballarat, Victoria, Australia",
+   "work": "Clockmaker",
+   "notes": "Mended the town hall clock for thirty years.",
+   "rec": [
+    "wedding"
+   ]
+  },
+  "rfm": {
+   "name": "Edith Ashgrove",
+   "sure": "confirmed",
+   "maiden": "Edith Fernsby",
+   "born": "1934",
+   "died": "2015",
+   "birthPlace": "Bendigo, Victoria, Australia",
+   "deathPlace": "Ballarat, Victoria, Australia",
+   "rec": [
+    "wedding"
+   ]
+  },
+  "rmf": {
+   "name": "Carlo Moretti",
+   "sure": "confirmed",
+   "born": "1928",
+   "died": "1999",
+   "birthPlace": "Trieste, Italy",
+   "deathPlace": "Melbourne, Australia",
+   "work": "Tiler",
+   "notes": "Came to Melbourne by ship in 1952.",
+   "rec": [
+    "ship"
+   ]
+  },
+  "rmm": {
+   "name": "Eleni Moretti",
+   "sure": "confirmed",
+   "maiden": "Eleni Vourla",
+   "native": "Ελένη Βουρλά",
+   "born": "1935",
+   "died": "2018",
+   "birthPlace": "Patras, Greece",
+   "deathPlace": "Melbourne, Australia",
+   "private": "The family still argues about the recipe for her walnut cake."
+  },
+  "rfff": {
+   "name": "Herbert Ashgrove",
+   "sure": "confirmed",
+   "born": "1899",
+   "died": "1971",
+   "birthPlace": "Ballarat, Victoria, Australia",
+   "deathPlace": "Fernhollow, Victoria, Australia",
+   "work": "Orchardist"
+  },
+  "rffm": {
+   "name": "Ivy Ashgrove",
+   "sure": "confirmed",
+   "maiden": "Ivy Quennell",
+   "born": "1903",
+   "died": "1988",
+   "birthPlace": "Geelong, Victoria, Australia",
+   "deathPlace": "Ballarat, Victoria, Australia"
+  },
+  "rfmf": {
+   "name": "Thomas Fernsby",
+   "sure": "confirmed",
+   "born": "1901",
+   "died": "1969",
+   "birthPlace": "York, England",
+   "deathPlace": "Bendigo, Victoria, Australia",
+   "work": "Printer"
+  },
+  "rfmm": {
+   "name": "Nora Fernsby",
+   "sure": "confirmed",
+   "maiden": "Nora Kilbane",
+   "born": "1906",
+   "died": "1992",
+   "birthPlace": "Limerick, Ireland",
+   "deathPlace": "Bendigo, Victoria, Australia"
+  },
+  "rmff": {
+   "name": "Pietro Moretti",
+   "sure": "confirmed",
+   "born": "1896",
+   "died": "1960",
+   "birthPlace": "Trieste, Italy",
+   "deathPlace": "Trieste, Italy"
+  },
+  "rmfm": {
+   "name": "Lucia Moretti",
+   "sure": "confirmed",
+   "maiden": "Lucia Zanin",
+   "born": "c. 1901",
+   "died": "1974",
+   "birthPlace": "Udine, Italy",
+   "deathPlace": "Trieste, Italy"
+  },
+  "rmmf": {
+   "name": "Nikos Vourlas",
+   "sure": "confirmed",
+   "native": "Νίκος Βουρλάς",
+   "born": "1905",
+   "died": "1981",
+   "birthPlace": "Patras, Greece",
+   "deathPlace": "Patras, Greece",
+   "work": "Fisherman"
+  },
+  "rffff": {
+   "name": "Samuel Ashgrove",
+   "sure": "confirmed",
+   "born": "c. 1865",
+   "died": "1932",
+   "birthPlace": "Norwich, England",
+   "deathPlace": "Ballarat, Victoria, Australia",
+   "notes": "Arrived as a young man and planted the first apple trees."
+  },
+  "rfffm": {
+   "name": "Jane Ashgrove",
+   "sure": "confirmed",
+   "maiden": "Jane Pellow",
+   "born": "1870",
+   "died": "1944",
+   "birthPlace": "Bendigo, Victoria, Australia",
+   "deathPlace": "Ballarat, Victoria, Australia"
+  },
+  "rfffff": {
+   "name": "Josiah Ashgrove",
+   "sure": "unsure",
+   "born": "c. 1838",
+   "lives": "Norwich, England",
+   "notes": "Very likely Samuel’s father. The names and the place match, but no record joins them yet."
+  },
+  "rfffmf": {
+   "name": "William Pellow",
+   "sure": "confirmed",
+   "born": "1841",
+   "died": "1909",
+   "birthPlace": "Falmouth, Cornwall, England",
+   "deathPlace": "Bendigo, Victoria, Australia",
+   "work": "Miner"
+  },
+  "rfffmm": {
+   "name": "Hannah Pellow",
+   "sure": "unsure",
+   "maiden": "Hannah Trewin",
+   "born": "c. 1845",
+   "abroad": "likely",
+   "died": "1901",
+   "deathPlace": "Bendigo, Victoria, Australia"
+  }
+ },
+ "kin": {
+  "mia": {
+   "name": "Mia Ashgrove",
+   "under": "rf",
+   "sex": "f",
+   "sure": "told",
+   "born": "1997",
+   "order": 1
+  },
+  "peter": {
+   "name": "Peter Ashgrove",
+   "under": "rff",
+   "sex": "m",
+   "sure": "told",
+   "born": "1959",
+   "order": 2,
+   "spouse": "Helen Marsh"
+  },
+  "tess": {
+   "name": "Tess Ashgrove",
+   "under": "peter",
+   "sex": "f",
+   "sure": "told",
+   "born": "1990",
+   "order": 3
+  },
+  "olive": {
+   "name": "Olive Ashgrove",
+   "under": "rfff",
+   "sex": "f",
+   "sure": "confirmed",
+   "born": "1927",
+   "died": "1930",
+   "order": 4,
+   "notes": "Died of diphtheria, aged two."
+  },
+  "george": {
+   "name": "George Ashgrove",
+   "under": "rffff",
+   "sex": "m",
+   "sure": "confirmed",
+   "born": "1895",
+   "died": "1917",
+   "order": 5,
+   "birthPlace": "Ballarat, Victoria, Australia",
+   "deathPlace": "Belgium"
+  },
+  "marco": {
+   "name": "Marco Moretti",
+   "under": "rmff",
+   "sex": "m",
+   "sure": "confirmed",
+   "born": "1925",
+   "died": "2003",
+   "order": 6,
+   "spouse": "Anna Furlan"
+  },
+  "livia": {
+   "name": "Livia Moretti",
+   "under": "marco",
+   "sex": "f",
+   "sure": "told",
+   "born": "1956",
+   "order": 7
+  },
+  "maria": {
+   "name": "Maria Vourla",
+   "under": "rmmf",
+   "sex": "f",
+   "sure": "unsure",
+   "born": "c. 1930",
+   "died": "1941",
+   "order": 8,
+   "half": true,
+   "notes": "From Nikos’s first marriage."
+  },
+  "ernest": {
+   "name": "Ernest Ashgrove",
+   "under": "rffff",
+   "sex": "m",
+   "sure": "lead",
+   "born": "1901",
+   "order": 9,
+   "notes": "A name in a hotel register. Nothing links him to the family yet."
+  }
+ },
+ "records": {
+  "wedding": {
+   "title": "Walter and Edith’s wedding notice",
+   "kind": "Newspaper notice",
+   "when": "1957",
+   "order": 1957,
+   "people": [
+    "rff",
+    "rfm"
+   ],
+   "status": "found",
+   "note": "Names both sets of parents.",
+   "text": "ASHGROVE–FERNSBY. At St Bride’s, Fernhollow, Walter, second child of Herbert and Ivy, to Edith, daughter of Thomas and Nora."
+  },
+  "ship": {
+   "title": "Carlo’s passenger card",
+   "kind": "Arrival record",
+   "when": "9 Mar 1952",
+   "order": 1952.2,
+   "people": [
+    "rmf"
+   ],
+   "status": "found",
+   "note": "Gives his birthplace as Trieste and his trade as tiler.",
+   "private": "Also lists a debt to the shipping company."
+  },
+  "josiah": {
+   "title": "Is Josiah Samuel’s father?",
+   "kind": "Parish registers",
+   "when": "1860s",
+   "order": 1,
+   "people": [
+    "rffff",
+    "rfffff"
+   ],
+   "status": "lead",
+   "note": "A baptism in Norwich in about 1865 naming Josiah as the father would settle it."
+  }
+ },
+ "events": {
+  "orchard": {
+   "title": "The first apple trees go in",
+   "when": "1889",
+   "place": "Fernhollow, Victoria, Australia",
+   "people": [
+    "rffff"
+   ],
+   "sure": "told",
+   "text": "Samuel planted forty trees. Three are said to be standing."
+  },
+  "arrive52": {
+   "title": "Carlo lands in Melbourne",
+   "when": "9 Mar 1952",
+   "place": "Melbourne, Australia",
+   "people": [
+    "rmf"
+   ],
+   "sure": "confirmed"
+  }
+ },
+ "story": {
+  "c1": {
+   "order": 1,
+   "dates": "1889 to 1932",
+   "title": "Forty apple trees",
+   "paras": [
+    "Samuel Ashgrove came out from Norwich and planted an orchard at Fernhollow, outside Ballarat.",
+    "His son Herbert kept it going until 1971."
+   ]
+  },
+  "c2": {
+   "order": 2,
+   "dates": "1952 onwards",
+   "title": "Trieste, Patras, Melbourne",
+   "paras": [
+    "Carlo Moretti and Eleni Vourla met at an English class in Carlton."
+   ]
+  }
+ },
+ "groups": {
+  "orchardists": {
+   "title": "The orchard",
+   "section": "Places",
+   "when": "1889 to 1971",
+   "order": 1,
+   "people": [
+    "rffff",
+    "rfffm",
+    "rfff",
+    "rffm",
+    "rff"
+   ]
+  }
+ }
+}

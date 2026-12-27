@@ -1,0 +1,92 @@
+"""python3 -m unittest discover tests"""
+import json, os, re, sys, unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from build_shared import build, is_past, leaks  # noqa: E402
+from gedcom import export, when  # noqa: E402
+
+FULL = json.load(open(os.path.join(ROOT, 'sample', 'full.json'), encoding='utf-8'))
+
+
+class Shared(unittest.TestCase):
+    def setUp(self):
+        self.out, self.names, self.gone = build(FULL)
+        self.text = json.dumps(self.out, ensure_ascii=False)
+
+    def test_private_notes_never_appear(self):
+        self.assertNotIn('walnut', self.text)
+        self.assertNotIn('shipping company', self.text)
+        self.assertNotIn('"private"', self.text)
+
+    def test_living_people_are_names_only(self):
+        for k in ('r', 'rf', 'rm'):
+            self.assertTrue(self.out['people'][k]['nameOnly'])
+            self.assertFalse({'born', 'birthPlace', 'notes', 'work'} & set(self.out['people'][k]))
+        self.assertNotIn('born', self.out['kin']['tess'])
+
+    def test_no_dates_counts_as_living(self):
+        self.assertFalse(is_past({'name': 'Someone'}, 110))
+        self.assertFalse(is_past({'name': 'Someone', 'born': 'soon after the war'}, 110))
+
+    def test_past_people_keep_their_details(self):
+        self.assertEqual(self.out['people']['rfff']['died'], '1971')
+        self.assertEqual(self.out['people']['rfffff']['born'], 'c. 1838')
+
+    def test_undated_ancestor_of_someone_long_ago_is_past(self):
+        full = json.loads(json.dumps(FULL))
+        full['people']['rffffff'] = {'name': 'Abel Ashgrove', 'sure': 'unsure', 'notes': 'No dates.'}
+        self.assertNotIn('nameOnly', build(full)[0]['people']['rffffff'])
+
+    def test_hidden_relatives_take_their_descendants_with_them(self):
+        full = json.loads(json.dumps(FULL))
+        full['kin']['marco']['hide'] = 'yes'
+        self.assertFalse({'marco', 'livia'} & set(build(full)[0]['kin']))
+
+    def test_unlinked_people_and_leads_stay_out(self):
+        self.assertNotIn('ernest', self.out['kin'])
+        self.assertNotIn('josiah', self.out['records'])
+        self.assertIn('josiah', build(FULL, leads=True)[0]['records'])
+
+    def test_pointers_all_resolve(self):
+        here = set(self.out['people']) | set(self.out['kin'])
+        for kind in self.out.values():
+            for r in kind.values():
+                self.assertLessEqual(set(r.get('people') or []), here)
+                self.assertLessEqual(set(r.get('rec') or []), set(self.out['records']))
+
+    def test_private_wording_copied_into_a_public_note_is_caught(self):
+        full = json.loads(json.dumps(FULL))
+        full['people']['rmm']['notes'] = full['people']['rmm']['private']
+        self.assertTrue(leaks(full, build(full)[0]))
+        self.assertFalse(leaks(FULL, self.out))
+
+
+class Gedcom(unittest.TestCase):
+    def test_dates(self):
+        for a, b in {'21 Jul 1863': '21 JUL 1863', 'c. 1830': 'ABT 1830', 'Mar 1776': 'MAR 1776', 'after Mar 1851': 'AFT MAR 1851',
+                     '1901': '1901', '': None, 'early 1950s': '(early 1950s)'}.items():
+            self.assertEqual(when(a), b)
+
+    def test_every_pointer_has_a_target_and_lines_are_short(self):
+        ged = export(FULL)
+        defined = set(re.findall(r'^0 (@\w+@)', ged, re.M))
+        used = set(re.findall(r'^[1-9] \w+ (@\w+@)$', ged, re.M))
+        self.assertLessEqual(used, defined)
+        self.assertLess(max(map(len, ged.split('\n'))), 256)
+
+    def test_links_go_both_ways(self):
+        ged = export(FULL)
+        fams = {}
+        for block in ged.split('\n0 '):
+            m = re.match(r'(@F\d+@) FAM', block)
+            if m:
+                fams[m[1]] = set(re.findall(r'^1 CHIL (@I\d+@)$', block, re.M))
+        for block in ged.split('\n0 '):
+            m = re.match(r'(@I\d+@) INDI', block)
+            for f in re.findall(r'^1 FAMC (@F\d+@)$', block, re.M) if m else []:
+                self.assertIn(m[1], fams[f])
+
+
+if __name__ == '__main__':
+    unittest.main()

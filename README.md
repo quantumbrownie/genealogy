@@ -1,0 +1,100 @@
+# Genealogy
+
+An interactive family tree in a single web page, with no build step.
+
+![The fan view, showing an invented family](docs/fan.png)
+
+- **Four views of the tree:** a zoomable fan chart, branches with siblings and cousins, a sideways chart that opens one side at a time, and a 3D view where height is time.
+- **Centre on anyone,** or on a couple, and see their ancestors and descendants.
+- **Paths:** see how any two people are related, step by step.
+- **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
+- **Birthplaces:** mark who was born outside a country you choose.
+- **Records, timeline, map and story,** all linked to the people they're about.
+
+The family in this repo is invented.
+
+## Try it
+
+```sh
+cd app
+python3 -m http.server
+```
+
+Then open http://localhost:8000. It has to be served, because browsers won't load the data from a page opened as a file. The page also loads D3, TopoJSON and two fonts from the internet.
+
+## Use it for your own family
+
+**Keep your family's data out of a public repo.** Git remembers everything ever committed, so removing something later doesn't really remove it. Put your data in a private repo, and copy `app/` into it.
+
+1. Write your family as `full.json`. `sample/full.json` shows every field in use.
+2. Build the copy you'll share:
+
+   ```sh
+   python3 tools/build_shared.py full.json app/family.json
+   ```
+
+   It drops private notes, hidden people and unproved links. Anyone who may be living is cut down to a name. A missing date counts as living, so read the "Names only" list it prints. Add `--never words.txt` to stop the build if any of those words would appear.
+3. Edit `app/config.json`.
+4. Put photos in `app/img/` as `<asset>.jpg`, and set `asset` on the record.
+
+To move the tree to another program, export it as GEDCOM:
+
+```sh
+python3 tools/gedcom.py app/family.json family.ged
+```
+
+## The data
+
+One JSON file with six parts, each a set of entries by id.
+
+**`people`** are the centre person and their direct ancestors. The id is the position: `r` is the centre, then `f` for father or `m` for mother at each step back. So `rm` is the centre's mother, and `rmf` is her father.
+
+**`kin`** is everyone else. `under` is the id of a parent, in either set.
+
+| Field | Meaning |
+|---|---|
+| `name`, `maiden`, `native` | Name, name at birth, name in another script |
+| `born`, `died` | Free text, such as `21 Jul 1863`, `c. 1830` or `after 1851` |
+| `birthPlace`, `deathPlace`, `lives` | `Town, region, country` |
+| `sure` | `confirmed`, `told` (family memory), `unsure` (striped) or `lead` (no link found yet) |
+| `notes`, `work`, `rec` | Text, occupation, ids of records |
+| `sex`, `spouse`, `order`, `half` | For kin. `half` means the other parent is someone else |
+| `private`, `hide`, `living` | For the shared copy. `private` is a note that is never copied, `hide` leaves the person out, and `living` can be `yes` or `no` |
+| `abroad` | `yes` or `likely`, when no birthplace is recorded |
+
+**`records`**, **`events`**, **`story`** and **`groups`** each list `people` by id. A record with `status: "lead"` is an open question.
+
+## Settings
+
+`app/config.json`:
+
+| Setting | Meaning |
+|---|---|
+| `title`, `heading`, `badge` | Browser title, page heading, small label beside it |
+| `editable` | `true` turns on editing. See below |
+| `showLeads` | Show open questions on the read-only page |
+| `nativeLang` | Language code for `native` names, such as `zh` or `el` |
+| `home` | The country for the birthplaces view: `name`, a `match` pattern, and `since`, a year before which nobody is assumed to be born there |
+| `places` | Extra map places, as `[name, country code, latitude, longitude]` |
+| `near` | Small places to pin at a bigger one nearby |
+| `mapCentre`, `leadsNote` | Longitude at the middle of the map, and a note above unproved events |
+
+## Editing
+
+The page can edit itself when it runs as a [Claude](https://claude.ai) artifact with a database. Set `editable` to `true` and leave out `family.json`. Everywhere else it is read-only, and you edit the JSON.
+
+## Tests
+
+```sh
+python3 -m unittest discover tests
+```
+
+The page tests need `pip install playwright` and `playwright install chromium`, and are skipped without them.
+
+## Credits
+
+- Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, by way of the all-the-cities package
+- Map: [Natural Earth](https://www.naturalearthdata.com), by way of [world-atlas](https://github.com/topojson/world-atlas)
+- [D3](https://d3js.org) and [TopoJSON](https://github.com/topojson/topojson-client)
+
+Built by Justin Brown with Claude.
