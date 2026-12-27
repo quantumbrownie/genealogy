@@ -10,7 +10,7 @@ An interactive family tree in a single web page, with no build step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
 - **Human verified:** on a tree you can edit, tag each link you have checked yourself, so it stands apart from the rest.
 - **Birthplaces:** mark who was born outside a country you choose.
-- **Countries:** colour everyone by the country they were born in, crosshatched with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`.
+- **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
 
