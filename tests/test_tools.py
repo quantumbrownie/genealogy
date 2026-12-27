@@ -48,6 +48,16 @@ class Shared(unittest.TestCase):
         self.assertNotIn('josiah', self.out['records'])
         self.assertIn('josiah', build(FULL, leads=True)[0]['records'])
 
+    def test_kept_leads_keep_the_fields_that_sort_them(self):
+        kept = build(FULL, leads=True)[0]['records']
+        self.assertEqual((kept['josiah']['rank'], kept['josiah']['place']), ('top', 1))
+        self.assertEqual(kept['halcyon']['end'], 'Someone else')
+        self.assertEqual(len(kept['orchardphoto']['needs']), 2)
+
+    def test_the_sample_page_is_up_to_date(self):
+        with open(os.path.join(ROOT, 'app', 'family.json'), encoding='utf-8') as f:
+            self.assertEqual(json.load(f), build(FULL, leads=True)[0])
+
     def test_pointers_all_resolve(self):
         here = set(self.out['people']) | set(self.out['kin'])
         for kind in self.out.values():
