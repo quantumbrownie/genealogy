@@ -8,6 +8,7 @@ An interactive family tree in a single web page, with no build step.
 - **Centre on anyone,** or on a couple, and see their ancestors and descendants.
 - **Paths:** see how any two people are related, step by step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
+- **Human verified:** on a tree you can edit, tag each link you have checked yourself, so it stands apart from the rest.
 - **Birthplaces:** mark who was born outside a country you choose.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
@@ -96,6 +97,12 @@ A record with `status: "lead"` is an open question. It shows on the Leads page i
 ## Editing
 
 The page can edit itself when it runs as a [Claude](https://claude.ai) artifact with a database. Set `editable` to `true` and leave out `family.json`. Everywhere else it is read-only, and you edit the JSON.
+
+**Human verified links.** Open someone and tap **Verify** beside a parent, child, husband or wife. A tick then shows on that link in all four views, and tapping again removes it. This is separate from `sure`, which says what the evidence shows. The tag says a person has looked.
+
+- Each tag is an entry in a `checks` collection in the database, with `people` (the two ids), `names` and `on` (the date). If either name changes later, the button says **Check again** and the tick goes.
+- Only the button should add them. A script or an AI helping with the tree should never write to `checks`.
+- `build_shared.py` leaves them out of the shared copy.
 
 ## Tests
 
