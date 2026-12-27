@@ -102,7 +102,7 @@ The page can edit itself when it runs as a [Claude](https://claude.ai) artifact 
 
 - Each tag is an entry in a `checks` collection in the database, with `people` (the two ids), `names` and `on` (the date). If either name changes later, the button says **Check again** and the tick goes.
 - Only the button should add them. A script or an AI helping with the tree should never write to `checks`.
-- `build_shared.py` leaves them out of the shared copy.
+- `build_shared.py` copies the ticks to the shared copy, view only, without the dates. It leaves out any whose names have changed since, or where either person isn't in the shared copy.
 
 ## Tests
 

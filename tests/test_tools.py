@@ -54,9 +54,33 @@ class Shared(unittest.TestCase):
         self.assertEqual(kept['halcyon']['end'], 'Someone else')
         self.assertEqual(len(kept['orchardphoto']['needs']), 2)
 
-    def test_human_verified_tags_stay_out(self):
-        full = {**FULL, 'checks': {'rf--rff': {'people': ['rf', 'rff'], 'names': {'rf': 'Daniel Ashgrove', 'rff': 'Walter Ashgrove'}}}}
-        self.assertEqual(build(full)[0], self.out)
+    @staticmethod
+    def checked(**names):
+        a, b = names
+        return {'--'.join(sorted(names)): {'people': [a, b], 'names': names, 'on': '2026-01-01'}}
+
+    def ticks(self, *checks, **changes):
+        full = json.loads(json.dumps({**FULL, 'checks': {k: v for c in checks for k, v in c.items()}}))
+        for k, change in changes.items():
+            full['kin'][k].update(change)
+        return build(full)[0]['checks']
+
+    def test_human_verified_links_are_shared_without_the_date(self):
+        got = self.ticks(self.checked(rf='Daniel Ashgrove', rff='Walter Ashgrove'))
+        self.assertEqual(got, {'rf--rff': {'people': ['rf', 'rff'], 'names': {'rf': 'Daniel Ashgrove', 'rff': 'Walter Ashgrove'}}})
+
+    def test_out_of_date_ticks_stay_out(self):
+        self.assertEqual(self.ticks(self.checked(rf='Daniel Ashgrove', rff='Somebody Else')), {})
+
+    def test_ticks_on_people_left_out_stay_out(self):
+        tick = self.checked(marco='Marco Moretti', rmff='Pietro Moretti')
+        self.assertEqual(len(self.ticks(tick)), 1)
+        self.assertEqual(self.ticks(tick, marco={'hide': 'yes'}), {})
+        self.assertEqual(self.ticks(self.checked(ernest='Ernest Ashgrove', rffff='Samuel Ashgrove')), {})
+
+    def test_a_living_persons_spouse_is_not_given_away_by_a_tick(self):
+        self.assertEqual(self.ticks(self.checked(peter='Peter Ashgrove', spouse='Helen Marsh')), {})
+        self.assertEqual(len(self.ticks(self.checked(marco='Marco Moretti', spouse='Anna Furlan'))), 1)
 
     def test_the_sample_page_is_up_to_date(self):
         with open(os.path.join(ROOT, 'app', 'family.json'), encoding='utf-8') as f:
