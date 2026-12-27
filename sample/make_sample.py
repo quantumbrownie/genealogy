@@ -14,7 +14,7 @@ people = {
  'rfff': P('Herbert Ashgrove', born='1899', died='1971', birthPlace='Ballarat, Victoria, Australia', deathPlace='Fernhollow, Victoria, Australia', work='Orchardist'),
  'rffm': P('Ivy Ashgrove', maiden='Ivy Quennell', born='1903', died='1988', birthPlace='Geelong, Victoria, Australia', deathPlace='Ballarat, Victoria, Australia'),
  'rfmf': P('Thomas Fernsby', born='1901', died='1969', birthPlace='York, England', deathPlace='Bendigo, Victoria, Australia', work='Printer'),
- 'rfmm': P('Nora Fernsby', maiden='Nora Kilbane', born='1906', died='1992', birthPlace='Limerick, Ireland', deathPlace='Bendigo, Victoria, Australia'),
+ 'rfmm': P('Nora Fernsby', maiden='Nora Kilbane', born='1906', died='1992', birthPlace='Kilkenny, Ireland', deathPlace='Bendigo, Victoria, Australia'),
  'rmff': P('Pietro Moretti', born='1896', died='1960', birthPlace='Trieste, Italy', deathPlace='Trieste, Italy'),
  'rmfm': P('Lucia Moretti', maiden='Lucia Zanin', born='c. 1901', died='1974', birthPlace='Udine, Italy', deathPlace='Trieste, Italy'),
  'rmmf': P('Nikos Vourlas', native='Νίκος Βουρλάς', born='1905', died='1981', birthPlace='Patras, Greece', deathPlace='Patras, Greece', work='Fisherman'),
