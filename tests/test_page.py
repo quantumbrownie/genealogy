@@ -292,6 +292,23 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill), ['var(--line)', 'var(--c0)'])
         self.assertEqual(self.errors, [])
 
+    def test_probable_deaths_are_dotted_on_the_inner_half(self):
+        people = {'r': {'name': 'Robin'}, 'rf': {'name': 'Prf', 'birthPlace': 'Leeds, England', 'deathLikely': 'England'},
+                  'rm': {'name': 'Prm', 'birthLikely': 'China', 'deathLikely': 'China'}, 'rff': {'name': 'Prff', 'deathPlace': 'York, England', 'deathLikely': 'China'},
+                  'rfm': {'name': 'Prfm', 'deathLikely': 'China', 'nameOnly': True}}
+        page = self.open(config={'title': 'Plain', 'editable': True}, stub={'people': people})
+        page.locator('#ct').click()
+        cell = lambda k: page.locator(f'#fan [aria-label^="P{k},"]')
+        self.assertIn('born in England, probably died in England', cell('rf').first.get_attribute('aria-label'))
+        self.assertEqual(cell('rf').locator('path.dots').count(), 1)
+        self.assertIn('probably born in China, probably died in China', cell('rm').first.get_attribute('aria-label'))
+        self.assertTrue(cell('rff').first.get_attribute('aria-label').endswith('died in England') and 'probably' not in cell('rff').first.get_attribute('aria-label'))
+        self.assertTrue(cell('rfm').first.get_attribute('aria-label').endswith('countries not known'))
+        self.assertIn('Dots: probably, not recorded', page.locator('#status').text_content())
+        for view in ('Branches', 'Sideways', '3D'):
+            page.get_by_role('button', name=view, exact=True).click()
+        self.assertEqual(self.errors, [])
+
     def test_no_places_hides_countries(self):
         page = self.open(config={'editable': True}, stub={'people': {'r': {'name': 'Robin Ashgrove'}}})
         self.assertFalse(page.locator('#ct').is_visible())
