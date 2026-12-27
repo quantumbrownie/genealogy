@@ -78,9 +78,19 @@ class Shared(unittest.TestCase):
         self.assertEqual(self.ticks(tick, marco={'hide': 'yes'}), {})
         self.assertEqual(self.ticks(self.checked(ernest='Ernest Ashgrove', rffff='Samuel Ashgrove')), {})
 
-    def test_a_living_persons_spouse_is_not_given_away_by_a_tick(self):
-        self.assertEqual(self.ticks(self.checked(peter='Peter Ashgrove', spouse='Helen Marsh')), {})
-        self.assertEqual(len(self.ticks(self.checked(marco='Marco Moretti', spouse='Anna Furlan'))), 1)
+    def test_a_spouse_known_only_by_name_is_never_shared_by_a_tick(self):
+        self.assertEqual(self.ticks(self.checked(marco='Marco Moretti', spouse='Anna Furlan')), {})
+
+    def test_a_verified_entry_is_shared_without_the_date(self):
+        got = self.ticks({'rff': {'person': 'rff', 'name': 'Walter Ashgrove', 'on': '2026-01-01'}})
+        self.assertEqual(got, {'rff': {'person': 'rff', 'name': 'Walter Ashgrove'}})
+
+    def test_an_out_of_date_or_hidden_entry_stays_out(self):
+        self.assertEqual(self.ticks({'rff': {'person': 'rff', 'name': 'Somebody Else'}}), {})
+        self.assertEqual(self.ticks({'marco': {'person': 'marco', 'name': 'Marco Moretti'}}, marco={'hide': 'yes'}), {})
+
+    def test_an_undo_is_shared(self):
+        self.assertEqual(self.ticks({'rff': {'person': 'rff', 'off': True}}), {'rff': {'person': 'rff', 'off': True}})
 
     def test_the_sample_page_is_up_to_date(self):
         with open(os.path.join(ROOT, 'app', 'family.json'), encoding='utf-8') as f:
