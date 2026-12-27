@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Run the tests, and fail if any were skipped
+        shell: bash  # turns on pipefail, so a failing test still fails the job
+        run: |
+          python3 -m unittest discover -v tests 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          if grep -Eq '^(OK|FAILED) \(.*skipped=' "$RUNNER_TEMP/tests.log"; then
+            echo '::error::Some tests were skipped. The page tests need Playwright and Chromium.'
+            exit 1
+          fi
