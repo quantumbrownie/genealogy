@@ -325,6 +325,27 @@ class Page(unittest.TestCase):
         self.assertIn('Baker', page.locator('#panel').text_content())
         self.assertEqual(self.errors, [])
 
+    def test_close_button_stays_in_view(self):
+        for size in ((390, 700), (1280, 420)):
+            page = self.open(size=size)
+            page.locator('#fan [aria-label^="Eleni"]').first.click()
+            panel, x = page.locator('#panel'), page.locator('#panel .x')
+            # a long entry with a photo, so there is plenty to scroll
+            panel.evaluate("""p=>{const i=document.createElement('img');i.style.cssText='height:900px;background:#456';p.append(i)}""")
+            before = x.bounding_box()
+            self.assertLess(before['y'] - panel.bounding_box()['y'], 20)
+            self.shot(page, f'close-top{size[0]}')
+            self.assertGreater(panel.evaluate('p=>(p.scrollTop=700,p.scrollTop)'), 300)
+            page.wait_for_timeout(100)
+            self.shot(page, f'close-scrolled{size[0]}')
+            after = x.bounding_box()
+            self.assertAlmostEqual(after['x'], before['x'], delta=1)
+            self.assertAlmostEqual(after['y'], before['y'], delta=1)
+            x.click()
+            self.assertTrue(panel.is_hidden())
+            self.assertEqual(self.errors, [])
+            page.close()
+
     def test_an_empty_tree_can_be_started(self):
         page = self.open(config={'editable': True}, stub={'people': {}})
         page.get_by_role('button', name='Start with yourself').click()
