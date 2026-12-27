@@ -211,6 +211,120 @@ class Page(unittest.TestCase):
         self.assertIn('Baker', page.locator('#panel').text_content())
         self.assertEqual(self.errors, [])
 
+    def mine(self, checks=None, **k):
+        with open(os.path.join(APP, '..', 'sample', 'full.json'), encoding='utf-8') as f:
+            full = json.load(f)
+        return self.open(config={'title': 'Mine', 'editable': True}, stub={**full, 'checks': checks or {}}, **k)
+
+    @staticmethod
+    def check(a, b, x, y):
+        return {'--'.join(sorted((a, b))): {'people': [a, b], 'names': {a: x, b: y}, 'on': '2026-01-01'}}
+
+    def test_a_link_can_be_verified_and_undone(self):
+        page = self.mine()
+        self.assertEqual(page.locator('.vk, .vm, .hv.yes').count(), 0)
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        panel = page.locator('#panel')
+        tag = panel.locator('[data-tie="rff--rfff"]')
+        self.assertEqual(tag.text_content(), 'Verify')
+        self.assertGreaterEqual(tag.bounding_box()['height'], 44)
+        tag.click()
+        page.wait_for_function("document.querySelector('[data-tie=\"rff--rfff\"]').textContent=='✓ Human verified'")
+        saved = page.evaluate('window.__st.checks')
+        self.assertEqual(list(saved), ['rff--rfff'])
+        self.assertEqual(saved['rff--rfff']['names'], {'rff': 'Walter Ashgrove', 'rfff': 'Herbert Ashgrove'})
+        self.assertEqual(page.evaluate('window.__st.people.rfff.sure'), 'confirmed')
+        self.assertEqual(page.locator('#fan .vk').count(), 1)
+        self.assertEqual(panel.locator('.hv.yes').count(), 1)
+        self.shot(page, 'verified')
+        tag.click()
+        page.wait_for_function("document.querySelector('[data-tie=\"rff--rfff\"]').textContent=='Verify'")
+        self.assertEqual(page.evaluate('window.__st.checks'), {})
+        self.assertEqual(page.locator('#fan .vk').count(), 0)
+        self.assertEqual(self.errors, [])
+
+    def test_verifying_keeps_your_place_in_the_panel(self):
+        page = self.mine(size=(375, 600))
+        page.locator('#fan [aria-label^="Samuel Ashgrove"]').first.click()
+        tag = page.locator('[data-tie="george--rffff"]')
+        tag.scroll_into_view_if_needed()
+        before = page.locator('#panel').evaluate('p=>p.scrollTop')
+        self.assertGreater(before, 0)
+        tag.click()
+        page.wait_for_selector('.hv.yes')
+        self.assertEqual(page.locator('#panel').evaluate('p=>p.scrollTop'), before)
+
+    def test_every_kind_of_link_can_be_verified(self):
+        page = self.mine()
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        ties = lambda: set(page.locator('#panel [data-tie]').evaluate_all('x=>x.map(e=>e.dataset.tie)'))
+        self.assertEqual(ties(), {'rff--rfff', 'rff--rffm', 'rff--rfm', 'peter--rff', 'rf--rff'})
+        page.locator('#panel .li', has_text='Peter Ashgrove').click()
+        self.assertEqual(ties(), {'peter--spouse', 'peter--rff', 'peter--rfm', 'peter--tess'})
+        page.locator('[data-tie="peter--spouse"]').click()
+        page.wait_for_selector('.hv.yes')
+        self.assertEqual(page.evaluate("window.__st.checks['peter--spouse'].names.spouse"), 'Helen Marsh')
+
+    def test_links_that_do_not_exist_cannot_be_verified(self):
+        page = self.mine()
+        # Ernest has no link to the family yet
+        page.locator('#fan [aria-label^="Samuel Ashgrove"]').first.click()
+        self.assertIn('Ernest', page.locator('#panel').text_content())
+        self.assertEqual(page.locator('[data-tie="ernest--rffff"]').count(), 0)
+        page.keyboard.press('Escape')
+        # Maria is from Nikos's first marriage, so she is only his
+        page.evaluate("window.claude.use('db').then(d=>d.doc('people/rmmm').set({name:'Zoe Vourla',sure:'told'}))")
+        page.wait_for_selector('#fan [aria-label^="Zoe Vourla"]')
+        page.locator('#fan [aria-label^="Zoe Vourla"]').first.click()
+        self.assertEqual(page.locator('[data-tie="maria--rmmm"]').count(), 0)
+        self.assertEqual(page.locator('[data-tie="rmm--rmmm"]').count(), 1)
+
+    def test_a_changed_name_asks_to_be_checked_again(self):
+        page = self.mine(self.check('rff', 'rfff', 'Walter Ashgrove', 'Somebody Else'))
+        self.assertEqual(page.locator('#fan .vk').count(), 0)
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        tag = page.locator('[data-tie="rff--rfff"]')
+        self.assertEqual(tag.text_content(), 'Check again')
+        tag.click()
+        page.wait_for_selector('.hv.yes')
+        self.assertEqual(page.evaluate("window.__st.checks['rff--rfff'].names.rfff"), 'Herbert Ashgrove')
+
+    def test_ticks_show_in_every_view(self):
+        checks = {**self.check('r', 'rf', 'Robin Ashgrove', 'Daniel Ashgrove'), **self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'),
+                  **self.check('peter', 'rff', 'Peter Ashgrove', 'Walter Ashgrove'), **self.check('rffff', 'rfff', 'Samuel Ashgrove', 'Herbert Ashgrove')}
+        for size in ((375, 760), (1280, 800)):
+            page = self.mine(checks, size=size)
+            self.assertEqual(page.locator('#fan .vk').count(), 3)
+            self.assertIn('Human verified', page.locator('#status').text_content())
+            self.shot(page, f'vfan{size[0]}')
+            for name, marks in (('Branches', '#kinl .vm'), ('Sideways', '#sd .vm'), ('3D', None)):
+                page.get_by_role('button', name=name, exact=True).click()
+                page.wait_for_timeout(500)
+                if marks:
+                    self.assertGreaterEqual(page.locator(marks).count(), 2, name)
+                self.shot(page, f'v{name}{size[0]}')
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_verified_links_in_groups_and_paths(self):
+        page = self.mine(self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'))
+        page.locator('#grp').click()
+        self.assertIn('Human verified1', page.locator('#panel').text_content())
+        self.shot(page, 'vgroups')
+        page.keyboard.press('Escape')
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        page.get_by_role('button', name='Path to Robin').click()
+        self.assertIn('1 of 2 links human verified', page.locator('#panel').text_content())
+        self.assertEqual(page.locator('.steps .vm').count(), 1)
+        self.shot(page, 'vpath')
+
+    def test_a_read_only_page_has_no_verify_buttons(self):
+        page = self.open()
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        self.assertEqual(page.locator('.hv').count(), 0)
+        page.locator('#grp').click()
+        self.assertNotIn('verified', page.locator('#panel').text_content())
+
     def test_an_empty_tree_can_be_started(self):
         page = self.open(config={'editable': True}, stub={'people': {}})
         page.get_by_role('button', name='Start with yourself').click()

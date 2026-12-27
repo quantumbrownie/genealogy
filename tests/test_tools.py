@@ -54,6 +54,10 @@ class Shared(unittest.TestCase):
         self.assertEqual(kept['halcyon']['end'], 'Someone else')
         self.assertEqual(len(kept['orchardphoto']['needs']), 2)
 
+    def test_human_verified_tags_stay_out(self):
+        full = {**FULL, 'checks': {'rf--rff': {'people': ['rf', 'rff'], 'names': {'rf': 'Daniel Ashgrove', 'rff': 'Walter Ashgrove'}}}}
+        self.assertEqual(build(full)[0], self.out)
+
     def test_the_sample_page_is_up_to_date(self):
         with open(os.path.join(ROOT, 'app', 'family.json'), encoding='utf-8') as f:
             self.assertEqual(json.load(f), build(FULL, leads=True)[0])
