@@ -44,7 +44,7 @@ class Page(unittest.TestCase):
         cls.srv.shutdown()
         cls.srv.server_close()
 
-    def open(self, config=None, stub=None, size=(430, 900), at=''):
+    def open(self, config=None, stub=None, size=(430, 900), at='', before=None):
         page = self.browser.new_page(viewport={'width': size[0], 'height': size[1]})
         self.errors = []
         page.on('pageerror', lambda e: self.errors.append(str(e)))
@@ -54,6 +54,8 @@ class Page(unittest.TestCase):
             page.route('**/fonts.googleapis.com/**', lambda r: r.abort())
         if config is not None:
             page.route('**/config.json', lambda r: r.fulfill(json=config))
+        if before:
+            before(page)
         if stub:
             page.add_init_script(STUB + '(' + json.dumps(stub) + ')')
         page.goto(f'http://127.0.0.1:{self.srv.server_port}/index.html{at}')
@@ -214,6 +216,20 @@ class Page(unittest.TestCase):
         self.assertEqual(page.locator('.hv').count(), 0)
         page.locator('#grp').click()
         self.assertNotIn('verified', page.locator('#panel').text_content())
+
+    def test_a_read_only_page_shows_ticks_but_no_buttons(self):
+        with open(os.path.join(APP, 'family.json'), encoding='utf-8') as f:
+            shared = json.load(f)
+        shared['checks'] = self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove')
+        page = self.open(config={'title': 'Shared'}, before=lambda p: p.route('**/family.json', lambda r: r.fulfill(json=shared)))
+        self.assertEqual(page.locator('#fan .vk').count(), 1)
+        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
+        self.assertEqual(page.locator('#panel .hv').all_text_contents(), ['✓ Human verified'])
+        self.assertEqual(page.locator('#panel button.hv').count(), 0)
+        page.locator('#grp').click()
+        self.assertIn('Human verified1', page.locator('#panel').text_content())
+        self.assertNotIn('Not verified yet', page.locator('#panel').text_content())
+        self.shot(page, 'sharedgroups')
 
     def test_birthplaces(self):
         page = self.open()

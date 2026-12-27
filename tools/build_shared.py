@@ -9,6 +9,7 @@ What it leaves out:
   * people and events whose link to the family isn't found yet (sure: "lead")
   * leads, unless you pass --leads
   * for anyone who may be living: everything except the name and how they are related
+  * human verified ticks that are out of date, or on a link the shared copy doesn't show
 
 Someone counts as past if they have a death date, were born at least --years ago
 (default 110), or are marked  living: "no".  Everyone else counts as living, so a
@@ -80,7 +81,28 @@ def build(full, years=110, leads=False):
                 r['people'] = [p for p in r['people'] if p in here]
             if r.get('rec'):
                 r['rec'] = [x for x in r['rec'] if x in out['records']]
+    if full.get('checks'):
+        out['checks'] = ticks(full, out)
     return out, names_only, sorted(gone)
+
+
+def ticks(full, out):
+    """The human verified links to show in the shared copy, with the names it uses.
+
+    A tick is kept only if both people are in the shared copy and neither name has
+    changed since it was checked. The date and anything else on the entry stay behind.
+    """
+    def name(data, key, other):
+        both = {**data.get('people', {}), **data.get('kin', {})}
+        return both.get(other, {}).get('spouse') if key == 'spouse' else both.get(key, {}).get('name')
+
+    kept = {}
+    for k, c in full.get('checks', {}).items():
+        a, b = c.get('people') or (None, None)
+        ends = {a: b, b: a}
+        if all(name(out, x, y) and (c.get('names') or {}).get(x) == name(full, x, y) for x, y in ends.items()):
+            kept[k] = {'people': [a, b], 'names': {x: name(out, x, y) for x, y in ends.items()}}
+    return kept
 
 
 def born_long_ago(key, people, years):
