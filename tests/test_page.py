@@ -349,6 +349,35 @@ class Page(unittest.TestCase):
             self.assertTrue(said[k].endswith(words), said[k])
         self.assertEqual(self.errors, [])
 
+    def test_probable_birth_countries_are_dotted(self):
+        page = self.open(size=(1280, 800))
+        page.locator('#ct').click()
+        hannah = page.locator('#fan [aria-label^="Hannah Pellow"]')
+        self.assertIn('probably born in England, died in Australia', hannah.get_attribute('aria-label'))
+        self.assertEqual(hannah.locator('path.dots').count(), 1)
+        self.assertEqual(page.locator('#fan path.dots').count(), 1)
+        self.assertIn('Dots: probably born there', page.locator('#status').text_content())
+        self.shot(page, 'dots')
+        page.get_by_role('button', name='Branches', exact=True).click()
+        page.locator('#fams').select_option(page.locator('#fams option', has_text='Moretti').first.get_attribute('value'))
+        self.assertEqual(page.locator('[data-k="marco"] .cs').get_attribute('aria-label'), 'probably born in Italy')
+        page.locator('[data-k="marco"]').first.click()
+        self.assertIn('1925, probably in Italy', page.locator('#panel').text_content())
+        self.assertEqual(self.errors, [])
+
+    def test_probable_births_never_beat_records_or_show_for_living_people(self):
+        people = {'r': {'name': 'Robin'}, 'rf': {'name': 'Prf', 'birthLikely': 'China', 'birthPlace': 'Leeds, England'},
+                  'rm': {'name': 'Prm', 'birthLikely': 'China', 'nameOnly': True}, 'rmf': {'name': 'Prmf', 'birthLikely': 'China'}, 'rmm': {'name': 'Prmm', 'birthLikely': 'China'}}
+        page = self.open(config={'title': 'Plain', 'editable': True}, stub={'people': people})
+        page.locator('#ct').click()
+        said = lambda k: page.locator(f'#fan [aria-label^="P{k},"]').first.get_attribute('aria-label')
+        self.assertTrue(said('rf').endswith('born in England') and 'probably' not in said('rf'))
+        self.assertTrue(said('rm').endswith('countries not known'))
+        self.assertTrue(said('rmf').endswith('probably born in China'))
+        # England has the only recorded place, so it keeps the first colour
+        self.assertEqual(page.locator('#fan [aria-label^="Prf,"] path.s').first.get_attribute('fill'), 'color-mix(in srgb,var(--c0) 40%,var(--card))')
+        self.assertEqual(self.errors, [])
+
     def test_no_places_hides_countries(self):
         page = self.open(config={'editable': True}, stub={'people': {'r': {'name': 'Robin Ashgrove'}}})
         self.assertFalse(page.locator('#ct').is_visible())
