@@ -242,6 +242,65 @@ class Page(unittest.TestCase):
         self.assertFalse(page.locator('#ov').is_visible())
         self.assertEqual(self.errors, [])
 
+    def test_countries_colour_the_fan(self):
+        page = self.open(size=(1280, 800))
+        page.locator('#ct').click()
+        fill = lambda name: page.locator(f'#fan [aria-label^="{name}"] path.s').first.get_attribute('fill')
+        said = lambda name: page.locator(f'#fan [aria-label^="{name}"]').first.get_attribute('aria-label')
+        self.assertEqual(fill('Walter Ashgrove'), 'var(--c0)')  # born and died in Australia, the commonest
+        self.assertEqual(fill('Pietro Moretti'), 'var(--c1)')
+        self.assertTrue(fill('Samuel Ashgrove').startswith('url('))
+        self.assertIn('born in England, died in Australia', said('Samuel Ashgrove'))
+        self.assertEqual(fill('Daniel Ashgrove'), 'var(--line)')
+        self.assertIn('countries not known', said('Daniel Ashgrove'))
+        key = page.locator('#status').text_content()
+        for word in ('Australia', 'England', 'Italy', 'Lines: died in another country', 'Not certain yet'):
+            self.assertIn(word, key)
+        page.locator('#ct').click()
+        self.assertNotIn('var(--c0)', fill('Walter Ashgrove'))
+        self.assertEqual(self.errors, [])
+
+    def test_countries_show_in_every_view(self):
+        for size in ((375, 760), (1280, 800)):
+            page = self.open(size=size)
+            page.locator('#ct').click()
+            self.shot(page, f'cfan{size[0]}')
+            page.get_by_role('button', name='Branches', exact=True).click()
+            self.assertEqual(page.locator('[data-k="george"] .cs').get_attribute('aria-label'), 'born in Australia, died in Belgium')
+            page.get_by_role('button', name='Sideways', exact=True).click()
+            page.locator('#sda').click()
+            self.assertGreater(page.locator('#sd .c.x').count(), 3)
+            page.get_by_role('button', name='3D', exact=True).click()
+            page.wait_for_timeout(300)
+            self.assertEqual(page.locator('#ctb').evaluate('d=>d.open'), size[0] > 600)
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_countries_and_birthplaces_take_turns(self):
+        page = self.open()
+        pressed = lambda: [page.locator(b).get_attribute('aria-pressed') for b in ('#ct', '#ov')]
+        page.locator('#ov').click()
+        page.locator('#ct').click()
+        self.assertEqual(pressed(), ['true', 'false'])
+        page.locator('#ov').click()
+        self.assertEqual(pressed(), ['false', 'true'])
+
+    def test_countries_are_read_from_places(self):
+        places = {'rf': ('Leeds, Yorkshire, England', 'Kew, Victoria'), 'rm': ('Victoria, British Columbia, Canada', ''), 'rff': ('Perth, Scotland', 'Boston, USA'),
+                  'rfm': ('the old farm', ''), 'rmf': ('Kew, Melbourne, Australia', 'Hobart, Tas.'), 'rmm': ('', 'Izmir, Turkey')}
+        people = {'r': {'name': 'Robin'}, **{k: {'name': 'P' + k, 'birthPlace': b, 'deathPlace': d} for k, (b, d) in places.items()}}
+        page = self.open(config={'title': 'Plain', 'editable': True}, stub={'people': people})
+        page.locator('#ct').click()
+        said = {k: page.locator(f'#fan [aria-label^="P{k},"]').first.get_attribute('aria-label') for k in places}
+        for k, words in {'rf': 'born in England, died in Australia', 'rm': 'born in Canada', 'rff': 'born in Scotland, died in United States', 'rfm': 'countries not known',
+                         'rmf': 'born in Australia, died in Australia', 'rmm': 'birthplace not known, died in Turkey'}.items():
+            self.assertTrue(said[k].endswith(words), said[k])
+        self.assertEqual(self.errors, [])
+
+    def test_no_places_hides_countries(self):
+        page = self.open(config={'editable': True}, stub={'people': {'r': {'name': 'Robin Ashgrove'}}})
+        self.assertFalse(page.locator('#ct').is_visible())
+
     def leads(self, records, **config):
         """Open the Leads page on a tree holding just these records."""
         page = self.open(config={'editable': True, **config}, stub={'people': {'r': {'name': 'Robin Ashgrove'}}, 'records': records})
