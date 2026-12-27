@@ -295,12 +295,13 @@ class Page(unittest.TestCase):
         said = lambda name: page.locator(f'#fan [aria-label^="{name}"]').first.get_attribute('aria-label')
         self.assertEqual(fill('Walter Ashgrove'), 'var(--c0)')  # born and died in Australia, the commonest
         self.assertEqual(fill('Pietro Moretti'), 'var(--c1)')
-        self.assertTrue(fill('Samuel Ashgrove').startswith('url('))
+        # Samuel was born in England and died in Australia, so England is on the outside
+        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill('Samuel Ashgrove')), ['var(--c0)', 'var(--c2)'])
         self.assertIn('born in England, died in Australia', said('Samuel Ashgrove'))
         self.assertEqual(fill('Daniel Ashgrove'), 'var(--line)')
         self.assertIn('countries not known', said('Daniel Ashgrove'))
         key = page.locator('#status').text_content()
-        for word in ('Australia', 'England', 'Italy', 'Lines: died in another country', 'Not certain yet'):
+        for word in ('Australia', 'England', 'Italy', 'Outside: born. Inside: died', 'Not certain yet'):
             self.assertIn(word, key)
         page.locator('#ct').click()
         self.assertNotIn('var(--c0)', fill('Walter Ashgrove'))
@@ -316,6 +317,11 @@ class Page(unittest.TestCase):
             page.get_by_role('button', name='Sideways', exact=True).click()
             page.locator('#sda').click()
             self.assertGreater(page.locator('#sd .c.x').count(), 3)
+            self.assertIn('Right: born. Left: died', page.locator('#ctl').text_content())
+            page.locator('#ct').click()
+            page.locator('#ct').click()
+            page.get_by_role('button', name='Fan', exact=True).click()
+            self.assertIn('Outside: born. Inside: died', page.locator('#status').text_content())
             page.get_by_role('button', name='3D', exact=True).click()
             page.wait_for_timeout(300)
             self.assertEqual(page.locator('#ctb').evaluate('d=>d.open'), size[0] > 600)
