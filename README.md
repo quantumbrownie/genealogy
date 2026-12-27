@@ -91,7 +91,9 @@ python3 -m unittest discover tests
 
 The page tests need `pip install playwright` and `playwright install chromium`, and are skipped without them.
 
-## Credits
+## Licence and credits
+
+The code is under the [MIT licence](LICENSE). The map data keeps its own terms:
 
 - Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, by way of the all-the-cities package
 - Map: [Natural Earth](https://www.naturalearthdata.com), by way of [world-atlas](https://github.com/topojson/world-atlas)
