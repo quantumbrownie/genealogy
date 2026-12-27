@@ -8,7 +8,7 @@ An interactive family tree in a single web page, with no build step.
 - **Centre on anyone,** or on a couple, and see their ancestors and descendants.
 - **Paths:** see how any two people are related, step by step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
-- **Human verified:** on a tree you can edit, tag each link you have checked yourself, so it stands apart from the rest.
+- **Human verified:** on a tree you can edit, tag each entry you have checked yourself. The tag sits beside how sure the tree is.
 - **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`; when only one is known, only that half is coloured. A country someone was only probably born in shows as dots.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
@@ -98,12 +98,12 @@ A record with `status: "lead"` is an open question. It shows on the Leads page i
 
 The page can edit itself when it runs as a [Claude](https://claude.ai) artifact with a database. Set `editable` to `true` and leave out `family.json`. Everywhere else it is read-only, and you edit the JSON.
 
-**Human verified links.** Open someone and tap **Verify** beside a parent, child, husband or wife. A tick then shows on that link in all four views, and tapping again removes it. This is separate from `sure`, which says what the evidence shows. The tag says a person has looked.
+**Human verified.** Open someone and tap **Mark human verified** under their name. The tag then sits beside how sure the tree is (`sure`, which says what the evidence shows), and **Undo** takes it off. The tag says a person has looked.
 
-- The **Human verified** switch on the tree shows or hides every tick, button and group at once. Each viewer's choice is remembered in their own browser. A read-only page has the switch only when there are ticks to show.
-- Each tag is an entry in a `checks` collection in the database, with `people` (the two ids), `names` and `on` (the date). If either name changes later, the button says **Check again** and the tick goes.
-- Only the button should add them. A script or an AI helping with the tree should never write to `checks`.
-- `build_shared.py` copies the ticks to the shared copy, view only, without the dates. It leaves out any whose names have changed since, or where either person isn't in the shared copy.
+- Each tag is an entry in a `checks` collection in the database, with `person` (their id), `name` and `on` (the date). If the name changes later, the button says **Check again** and the tag goes.
+- Entries from before this were links (`people` and `names`). They count for the parent in a parent and child, and for both of a couple. Undoing one writes `{person, off: true}`.
+- Groups lists who is verified and, on a tree you can edit, who isn't yet.
+- `build_shared.py` copies the tags to the shared copy, view only, without the dates. It leaves out any whose names have changed since, or where the person isn't in the shared copy.
 
 ## Tests
 

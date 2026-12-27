@@ -112,170 +112,89 @@ class Page(unittest.TestCase):
     def check(a, b, x, y):
         return {'--'.join(sorted((a, b))): {'people': [a, b], 'names': {a: x, b: y}, 'on': '2026-01-01'}}
 
-    def test_a_link_can_be_verified_and_undone(self):
-        page = self.mine()
-        self.assertEqual(page.locator('.vk, .vm, .hv.yes').count(), 0)
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        panel = page.locator('#panel')
-        tag = panel.locator('[data-tie="rff--rfff"]')
-        self.assertEqual(tag.text_content(), 'Verify')
-        self.assertGreaterEqual(tag.bounding_box()['height'], 44)
-        tag.click()
-        page.wait_for_function("document.querySelector('[data-tie=\"rff--rfff\"]').textContent=='✓ Human verified'")
+    def open_person(self, page, name):
+        page.locator(f'#fan [aria-label^="{name}"]').first.click()
+        return page.locator('#panel')
+
+    def test_an_entry_can_be_verified_and_undone(self):
+        page = self.mine(size=(375, 760))
+        panel = self.open_person(page, 'Walter Ashgrove')
+        button = panel.locator('[data-hv="rff"]')
+        self.assertEqual(button.text_content(), 'Mark human verified')
+        self.assertGreaterEqual(button.bounding_box()['height'], 44)
+        self.assertEqual(panel.locator('.tag.hv').count(), 0)
+        button.click()
+        page.wait_for_selector('#panel .tag.hv')
         saved = page.evaluate('window.__st.checks')
-        self.assertEqual(list(saved), ['rff--rfff'])
-        self.assertEqual(saved['rff--rfff']['names'], {'rff': 'Walter Ashgrove', 'rfff': 'Herbert Ashgrove'})
-        self.assertEqual(page.evaluate('window.__st.people.rfff.sure'), 'confirmed')
-        self.assertEqual(page.locator('#fan .vk').count(), 1)
-        self.assertEqual(panel.locator('.hv.yes').count(), 1)
+        self.assertEqual((saved['rff']['person'], saved['rff']['name']), ('rff', 'Walter Ashgrove'))
+        self.assertEqual(panel.locator('.tags .tag').all_text_contents(), ['Confirmed by a record', '✓ Human verified'])
+        self.assertEqual(panel.locator('[data-hv="rff"]').text_content(), 'Undo')
         self.shot(page, 'verified')
-        tag.click()
-        page.wait_for_function("document.querySelector('[data-tie=\"rff--rfff\"]').textContent=='Verify'")
+        panel.locator('[data-hv="rff"]').click()
+        page.wait_for_function("!document.querySelector('#panel .tag.hv')")
         self.assertEqual(page.evaluate('window.__st.checks'), {})
-        self.assertEqual(page.locator('#fan .vk').count(), 0)
         self.assertEqual(self.errors, [])
 
-    def test_verifying_keeps_your_place_in_the_panel(self):
-        page = self.mine(size=(375, 600))
-        page.locator('#fan [aria-label^="Samuel Ashgrove"]').first.click()
-        tag = page.locator('[data-tie="george--rffff"]')
-        tag.scroll_into_view_if_needed()
-        before = page.locator('#panel').evaluate('p=>p.scrollTop')
-        self.assertGreater(before, 0)
-        tag.click()
-        page.wait_for_selector('.hv.yes')
-        self.assertEqual(page.locator('#panel').evaluate('p=>p.scrollTop'), before)
-
-    def test_every_kind_of_link_can_be_verified(self):
+    def test_a_relative_can_be_verified(self):
         page = self.mine()
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        ties = lambda: set(page.locator('#panel [data-tie]').evaluate_all('x=>x.map(e=>e.dataset.tie)'))
-        self.assertEqual(ties(), {'rff--rfff', 'rff--rffm', 'rff--rfm', 'peter--rff', 'rf--rff'})
-        page.locator('#panel .li', has_text='Peter Ashgrove').click()
-        self.assertEqual(ties(), {'peter--spouse', 'peter--rff', 'peter--rfm', 'peter--tess'})
-        page.locator('[data-tie="peter--spouse"]').click()
-        page.wait_for_selector('.hv.yes')
-        self.assertEqual(page.evaluate("window.__st.checks['peter--spouse'].names.spouse"), 'Helen Marsh')
-
-    def test_links_that_do_not_exist_cannot_be_verified(self):
-        page = self.mine()
-        # Ernest has no link to the family yet
-        page.locator('#fan [aria-label^="Samuel Ashgrove"]').first.click()
-        self.assertIn('Ernest', page.locator('#panel').text_content())
-        self.assertEqual(page.locator('[data-tie="ernest--rffff"]').count(), 0)
-        page.keyboard.press('Escape')
-        # Maria is from Nikos's first marriage, so she is only his
-        page.evaluate("window.claude.use('db').then(d=>d.doc('people/rmmm').set({name:'Zoe Vourla',sure:'told'}))")
-        page.wait_for_selector('#fan [aria-label^="Zoe Vourla"]')
-        page.locator('#fan [aria-label^="Zoe Vourla"]').first.click()
-        self.assertEqual(page.locator('[data-tie="maria--rmmm"]').count(), 0)
-        self.assertEqual(page.locator('[data-tie="rmm--rmmm"]').count(), 1)
+        panel = self.open_person(page, 'Walter Ashgrove')
+        panel.locator('.li', has_text='Peter Ashgrove').click()
+        panel.locator('[data-hv="peter"]').click()
+        page.wait_for_selector('#panel .tag.hv')
+        self.assertEqual(page.evaluate('window.__st.checks.peter.name'), 'Peter Ashgrove')
 
     def test_a_changed_name_asks_to_be_checked_again(self):
-        page = self.mine(self.check('rff', 'rfff', 'Walter Ashgrove', 'Somebody Else'))
-        self.assertEqual(page.locator('#fan .vk').count(), 0)
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        tag = page.locator('[data-tie="rff--rfff"]')
-        self.assertEqual(tag.text_content(), 'Check again')
-        tag.click()
-        page.wait_for_selector('.hv.yes')
-        self.assertEqual(page.evaluate("window.__st.checks['rff--rfff'].names.rfff"), 'Herbert Ashgrove')
+        page = self.mine({'rff': {'person': 'rff', 'name': 'Somebody Else'}})
+        panel = self.open_person(page, 'Walter Ashgrove')
+        self.assertEqual(panel.locator('[data-hv="rff"]').text_content(), 'Check again')
+        self.assertEqual(panel.locator('.tag.hv').count(), 0)
+        panel.locator('[data-hv="rff"]').click()
+        page.wait_for_selector('#panel .tag.hv')
 
-    def test_ticks_show_in_every_view(self):
+    def test_older_link_ticks_show_on_the_entry(self):
         checks = {**self.check('r', 'rf', 'Robin Ashgrove', 'Daniel Ashgrove'), **self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'),
-                  **self.check('peter', 'rff', 'Peter Ashgrove', 'Walter Ashgrove'), **self.check('rffff', 'rfff', 'Samuel Ashgrove', 'Herbert Ashgrove')}
-        for size in ((375, 760), (1280, 800)):
-            page = self.mine(checks, size=size)
-            self.assertEqual(page.locator('#fan .vk').count(), 3)
-            self.shot(page, f'vfan{size[0]}')
-            for name, marks in (('Branches', '#kinl .vm'), ('Sideways', '#sd .vm'), ('3D', None)):
-                page.get_by_role('button', name=name, exact=True).click()
-                page.wait_for_timeout(500)
-                if marks:
-                    self.assertGreaterEqual(page.locator(marks).count(), 2, name)
-                self.shot(page, f'v{name}{size[0]}')
-            self.assertEqual(self.errors, [])
-            page.close()
-
-    def test_verified_links_in_groups_and_paths(self):
-        page = self.mine(self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'))
+                  **self.check('rf', 'rfm', 'Daniel Ashgrove', 'Edith Ashgrove'), **self.check('rf', 'rm', 'Daniel Ashgrove', 'Sofia Ashgrove')}
+        with open(os.path.join(APP, '..', 'sample', 'full.json'), encoding='utf-8') as f:
+            people = json.load(f)['people']
+        for c in checks.values():
+            c['names'] = {k: people[k]['name'] for k in c['people']}
+        page = self.mine(checks)
         page.locator('#grp').click()
-        self.assertIn('Human verified1', page.locator('#panel').text_content())
+        self.assertIn('Human verified4', page.locator('#panel').text_content())
         self.shot(page, 'vgroups')
         page.keyboard.press('Escape')
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        page.get_by_role('button', name='Path to Robin').click()
-        self.assertIn('1 of 2 links human verified', page.locator('#panel').text_content())
-        self.assertEqual(page.locator('.steps .vm').count(), 1)
-        self.shot(page, 'vpath')
-
-    def test_a_read_only_page_has_no_verify_buttons(self):
-        page = self.open()
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        self.assertEqual(page.locator('.hv').count(), 0)
-        self.assertFalse(page.locator('#vt').is_visible())
-        page.locator('#grp').click()
-        self.assertNotIn('verified', page.locator('#panel').text_content())
-
-    def test_one_switch_hides_and_shows_every_tick(self):
-        page = self.mine(self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'))
-        switch = page.locator('#vt')
-        self.assertEqual(switch.get_attribute('aria-pressed'), 'true')
-        self.assertTrue(page.locator('#fan .vk').is_visible())
-        self.shot(page, 'switchon')
-        switch.click()
-        self.shot(page, 'switchoff')
-        self.assertEqual(switch.get_attribute('aria-pressed'), 'false')
-        self.assertFalse(page.locator('#fan .vk').is_visible())
-        for name, marks in (('Branches', '#kinl .vm'), ('Sideways', '#sd .vm')):
-            page.get_by_role('button', name=name, exact=True).click()
-            page.wait_for_timeout(400)
-            self.assertEqual(page.locator(marks + ':visible').count(), 0, name)
-            self.assertTrue(switch.is_visible(), name)
-            self.shot(page, 'switch' + name)
-        page.get_by_role('button', name='3D', exact=True).click()
-        page.wait_for_timeout(300)
-        self.shot(page, 'switch3D')
-        page.get_by_role('button', name='Fan', exact=True).click()
-        page.locator('#grp').click()
-        self.assertNotIn('verified', page.locator('#panel').text_content())
-        page.keyboard.press('Escape')
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        self.assertEqual(page.locator('#panel .hv:visible').count(), 0)
-        page.get_by_role('button', name='Path to Robin').click()
-        self.assertNotIn('human verified', page.locator('#panel').inner_text())
-        page.keyboard.press('Escape')
-        self.assertEqual(len(page.evaluate('window.__st.checks')), 1)
-        page.reload()
-        page.wait_for_selector('#fan .vk', state='attached')
-        self.assertEqual(switch.get_attribute('aria-pressed'), 'false')
-        self.assertFalse(page.locator('#fan .vk').is_visible())
-        switch.click()
-        self.assertTrue(page.locator('#fan .vk').is_visible())
+        panel = self.open_person(page, 'Walter Ashgrove')
+        panel.locator('[data-hv="rff"]').click()
+        page.wait_for_function("!document.querySelector('#panel .tag.hv')")
+        self.assertEqual(page.evaluate('window.__st.checks.rff'), {'person': 'rff', 'off': True})
+        panel.locator('[data-hv="rff"]').click()
+        page.wait_for_selector('#panel .tag.hv')
         self.assertEqual(self.errors, [])
 
-    def test_switching_off_leaves_a_verified_group(self):
-        page = self.mine(self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove'))
-        page.locator('#grp').click()
-        page.locator('#panel .g', has_text='Not verified yet').click()
-        self.assertTrue(page.locator('#chip').is_visible())
-        page.locator('#vt').click()
-        self.assertFalse(page.locator('#chip').is_visible())
+    def test_nothing_is_marked_on_the_tree_itself(self):
+        page = self.mine({'rff': {'person': 'rff', 'name': 'Walter Ashgrove'}})
+        self.assertEqual(page.locator('#vt, .vk, .vm, [data-tie]').count(), 0)
 
-    def test_a_read_only_page_shows_ticks_but_no_buttons(self):
+    def test_a_read_only_page_shows_the_tag_but_no_buttons(self):
         with open(os.path.join(APP, 'family.json'), encoding='utf-8') as f:
             shared = json.load(f)
-        shared['checks'] = self.check('rf', 'rff', 'Daniel Ashgrove', 'Walter Ashgrove')
+        shared['checks'] = {'rff': {'person': 'rff', 'name': 'Walter Ashgrove'}}
         page = self.open(config={'title': 'Shared'}, before=lambda p: p.route('**/family.json', lambda r: r.fulfill(json=shared)))
-        self.assertEqual(page.locator('#fan .vk').count(), 1)
-        page.locator('#fan [aria-label^="Walter Ashgrove"]').first.click()
-        self.assertEqual(page.locator('#panel .hv').all_text_contents(), ['✓ Human verified'])
-        self.assertEqual(page.locator('#panel button.hv').count(), 0)
-        self.assertTrue(page.locator('#vt').is_visible())
+        panel = self.open_person(page, 'Walter Ashgrove')
+        self.assertEqual(panel.locator('.tag.hv').count(), 1)
+        self.assertEqual(panel.locator('[data-hv]').count(), 0)
+        page.keyboard.press('Escape')
         page.locator('#grp').click()
-        self.assertIn('Human verified1', page.locator('#panel').text_content())
-        self.assertNotIn('Not verified yet', page.locator('#panel').text_content())
-        self.shot(page, 'sharedgroups')
+        self.assertIn('Human verified1', panel.text_content())
+        self.assertNotIn('Not verified yet', panel.text_content())
+
+    def test_a_read_only_page_without_tags_says_nothing(self):
+        page = self.open()
+        panel = self.open_person(page, 'Walter Ashgrove')
+        self.assertNotIn('verified', panel.text_content())
+        page.keyboard.press('Escape')
+        page.locator('#grp').click()
+        self.assertNotIn('verified', panel.text_content())
 
     def test_countries_colour_the_fan(self):
         page = self.open(size=(1280, 800))

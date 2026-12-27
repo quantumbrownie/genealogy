@@ -9,7 +9,7 @@ What it leaves out:
   * people and events whose link to the family isn't found yet (sure: "lead")
   * leads, unless you pass --leads
   * for anyone who may be living: everything except the name and how they are related
-  * human verified ticks that are out of date, or on a link the shared copy doesn't show
+  * human verified tags that are out of date, or on someone the shared copy doesn't show
 
 Someone counts as past if they have a death date, were born at least --years ago
 (default 110), or are marked  living: "no".  Everyone else counts as living, so a
@@ -87,21 +87,30 @@ def build(full, years=110, leads=False):
 
 
 def ticks(full, out):
-    """The human verified links to show in the shared copy, with the names it uses.
+    """The human verified tags to show in the shared copy, with the names it uses.
 
-    A tick is kept only if both people are in the shared copy and neither name has
-    changed since it was checked. The date and anything else on the entry stay behind.
+    A tag is kept only if the person is in the shared copy and the name has not changed
+    since it was checked. The date and anything else on the entry stay behind. Older
+    entries are links between two people, kept on the same terms for both ends.
     """
-    def name(data, key, other):
-        both = {**data.get('people', {}), **data.get('kin', {})}
-        return both.get(other, {}).get('spouse') if key == 'spouse' else both.get(key, {}).get('name')
+    def name(data, key):
+        return {**data.get('people', {}), **data.get('kin', {})}.get(key, {}).get('name')
+
+    def same(key, saved):
+        return bool(name(out, key)) and saved == name(full, key)
 
     kept = {}
     for k, c in full.get('checks', {}).items():
-        a, b = c.get('people') or (None, None)
-        ends = {a: b, b: a}
-        if all(name(out, x, y) and (c.get('names') or {}).get(x) == name(full, x, y) for x, y in ends.items()):
-            kept[k] = {'people': [a, b], 'names': {x: name(out, x, y) for x, y in ends.items()}}
+        if c.get('off'):  # undoes an older link for this person
+            if name(out, c.get('person')):
+                kept[k] = {'person': c['person'], 'off': True}
+        elif 'person' in c:
+            if same(c['person'], c.get('name')):
+                kept[k] = {'person': c['person'], 'name': name(out, c['person'])}
+        else:
+            a, b = c.get('people') or (None, None)
+            if all(same(x, (c.get('names') or {}).get(x)) for x in (a, b)):
+                kept[k] = {'people': [a, b], 'names': {x: name(out, x) for x in (a, b)}}
     return kept
 
 
