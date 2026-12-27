@@ -277,17 +277,6 @@ class Page(unittest.TestCase):
         self.assertNotIn('Not verified yet', page.locator('#panel').text_content())
         self.shot(page, 'sharedgroups')
 
-    def test_birthplaces(self):
-        page = self.open()
-        page.locator('#ov').click()
-        self.assertGreater(page.locator('#fan .od').count(), 5)
-        self.assertIn('Born in Australia', page.locator('#status').text_content())
-
-    def test_no_home_country_hides_birthplaces(self):
-        page = self.open(config={'title': 'Plain'})
-        self.assertFalse(page.locator('#ov').is_visible())
-        self.assertEqual(self.errors, [])
-
     def test_countries_colour_the_fan(self):
         page = self.open(size=(1280, 800))
         page.locator('#ct').click()
@@ -328,14 +317,19 @@ class Page(unittest.TestCase):
             self.assertEqual(self.errors, [])
             page.close()
 
-    def test_countries_and_birthplaces_take_turns(self):
-        page = self.open()
-        pressed = lambda: [page.locator(b).get_attribute('aria-pressed') for b in ('#ct', '#ov')]
-        page.locator('#ov').click()
+    def test_only_the_known_half_is_coloured(self):
+        people = {'r': {'name': 'Robin'}, 'rf': {'name': 'Prf', 'birthPlace': 'Leeds, England'}, 'rm': {'name': 'Prm', 'deathPlace': 'Leeds, England'},
+                  'rff': {'name': 'Prff', 'birthPlace': 'York, England', 'deathPlace': 'York, England'}}
+        page = self.open(config={'title': 'Plain', 'editable': True}, stub={'people': people})
         page.locator('#ct').click()
-        self.assertEqual(pressed(), ['true', 'false'])
-        page.locator('#ov').click()
-        self.assertEqual(pressed(), ['false', 'true'])
+        # stops run from the inside (death) to the outside (birth)
+        stops = lambda k: page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", page.locator(f'#fan [aria-label^="P{k},"] path.s').first.get_attribute('fill'))
+        self.assertEqual(stops('rf'), ['var(--line)', 'var(--c0)'])
+        self.assertEqual(stops('rm'), ['var(--c0)', 'var(--line)'])
+        self.assertEqual(page.locator('#fan [aria-label^="Prff,"] path.s').first.get_attribute('fill'), 'var(--c0)')
+        self.assertNotIn('Paler', page.locator('#status').text_content())
+        self.assertEqual(page.locator('#ov').count(), 0)
+        self.assertEqual(self.errors, [])
 
     def test_countries_are_read_from_places(self):
         places = {'rf': ('Leeds, Yorkshire, England', 'Kew, Victoria'), 'rm': ('Victoria, British Columbia, Canada', ''), 'rff': ('Perth, Scotland', 'Boston, USA'),
@@ -375,7 +369,8 @@ class Page(unittest.TestCase):
         self.assertTrue(said('rm').endswith('countries not known'))
         self.assertTrue(said('rmf').endswith('probably born in China'))
         # England has the only recorded place, so it keeps the first colour
-        self.assertEqual(page.locator('#fan [aria-label^="Prf,"] path.s').first.get_attribute('fill'), 'color-mix(in srgb,var(--c0) 40%,var(--card))')
+        fill = page.locator('#fan [aria-label^="Prf,"] path.s').first.get_attribute('fill')
+        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill), ['var(--line)', 'var(--c0)'])
         self.assertEqual(self.errors, [])
 
     def test_no_places_hides_countries(self):

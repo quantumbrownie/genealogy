@@ -9,8 +9,7 @@ An interactive family tree in a single web page, with no build step.
 - **Paths:** see how any two people are related, step by step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.
 - **Human verified:** on a tree you can edit, tag each link you have checked yourself, so it stands apart from the rest.
-- **Birthplaces:** mark who was born outside a country you choose.
-- **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`. A country someone was only probably born in shows as dots.
+- **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`; when only one is known, only that half is coloured. A country someone was only probably born in shows as dots.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
 - **Records, timeline, map and story,** all linked to the people they're about.
 
@@ -64,7 +63,6 @@ One JSON file with six parts, each a set of entries by id.
 | `notes`, `work`, `rec` | Text, occupation, ids of records |
 | `sex`, `spouse`, `order`, `half` | For kin. `half` means the other parent is someone else |
 | `private`, `hide`, `living` | For the shared copy. `private` is a note that is never copied, `hide` leaves the person out, and `living` can be `yes` or `no` |
-| `abroad` | `yes` or `likely`, when no birthplace is recorded |
 
 **`records`**, **`events`**, **`story`** and **`groups`** each list `people` by id.
 
@@ -91,7 +89,7 @@ A record with `status: "lead"` is an open question. It shows on the Leads page i
 | `editable` | `true` turns on editing. See below |
 | `showLeads` | `true` shows the Leads page when the tree is read-only. Without it, leads are hidden everywhere on the page, but anyone can still read them in `family.json` if you built it with `--leads`. An editable tree always shows them |
 | `nativeLang` | Language code for `native` names, such as `zh` or `el` |
-| `home` | The country for the birthplaces view: `name`, a `match` pattern, and `since`, a year before which nobody is assumed to be born there |
+| `home` | A place without a country that matches `match` counts as `name` in the Countries view |
 | `places` | Extra map places, as `[name, country code, latitude, longitude]` |
 | `near` | Small places to pin at a bigger one nearby |
 | `mapCentre`, `leadsNote` | Longitude at the middle of the map, and a note above unproved events |
