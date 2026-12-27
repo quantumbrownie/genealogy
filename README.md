@@ -60,6 +60,7 @@ One JSON file with six parts, each a set of entries by id.
 | `birthPlace`, `deathPlace`, `lives` | `Town, region, country` |
 | `birthLikely` | The country they were probably born in, when no record says. Shown as probable, and ignored once `birthPlace` is filled in |
 | `deathLikely` | The same for where they died. Ignored once `deathPlace` is filled in |
+| `livedIn` | A list of places they lived, such as `["Victoria, Australia", "Singapore"]`, for the lived-in band and the Australian states view. Without it, `lives` is used |
 | `sure` | `confirmed`, `told` (family memory), `unsure` (striped) or `lead` (no link found yet) |
 | `notes`, `work`, `rec` | Text, occupation, ids of records |
 | `sex`, `spouse`, `order`, `half` | For kin. `half` means the other parent is someone else |

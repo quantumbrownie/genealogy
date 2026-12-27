@@ -211,7 +211,8 @@ class Page(unittest.TestCase):
         key = page.locator('#status').text_content()
         for word in ('Australia', 'England', 'Italy', 'Outside: born. Inside: died', 'Not certain yet'):
             self.assertIn(word, key)
-        page.locator('#ct').click()
+        for _ in range(3):  # lived-in, states, then off again
+            page.locator('#ct').click()
         self.assertNotIn('var(--c0)', fill('Walter Ashgrove'))
         self.assertEqual(self.errors, [])
 
@@ -226,8 +227,8 @@ class Page(unittest.TestCase):
             page.locator('#sda').click()
             self.assertGreater(page.locator('#sd .c.x').count(), 3)
             self.assertIn('Right: born. Left: died', page.locator('#ctl').text_content())
-            page.locator('#ct').click()
-            page.locator('#ct').click()
+            for _ in range(4):  # once round
+                page.locator('#ct').click()
             page.get_by_role('button', name='Fan', exact=True).click()
             self.assertIn('Outside: born. Inside: died', page.locator('#status').text_content())
             page.get_by_role('button', name='3D', exact=True).click()
@@ -307,6 +308,37 @@ class Page(unittest.TestCase):
         self.assertIn('Dots: probably, not recorded', page.locator('#status').text_content())
         for view in ('Branches', 'Sideways', '3D'):
             page.get_by_role('button', name=view, exact=True).click()
+        self.assertEqual(self.errors, [])
+
+    def test_the_button_cycles_through_lived_in_and_states(self):
+        people = {'r': {'name': 'Robin'}, 'rf': {'name': 'Prf', 'birthPlace': 'Leeds, England', 'deathPlace': 'Kew, Victoria',
+                                               'livedIn': ['South Australia', 'Sydney, Australia', 'Singapore']},
+                  'rm': {'name': 'Prm', 'birthPlace': 'York, England', 'lives': 'York, England'},
+                  'rff': {'name': 'Prff', 'nameOnly': True, 'lives': 'Perth, Western Australia', 'livedIn': ['Queensland']}}
+        page = self.open(size=(1280, 800), config={'title': 'Plain', 'editable': True}, stub={'people': people})
+        cell = lambda k: page.locator(f'#fan [aria-label^="P{k},"]').first
+        said = lambda k: cell(k).get_attribute('aria-label')
+        for _ in range(2):
+            page.locator('#ct').click()
+        self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '2')
+        self.assertIn('lived in Australia and Singapore', said('rf'))
+        self.assertEqual(cell('rf').locator('path.cut').count(), 2)  # two countries share the middle band
+        self.assertEqual(cell('rm').locator('path.cut').count(), 0)  # born there and only ever lived there
+        self.assertNotIn('lived in', said('rff'))
+        self.assertIn('Middle: lived', page.locator('#status').text_content())
+        for view in ('Branches', 'Sideways', '3D', 'Fan'):
+            page.get_by_role('button', name=view, exact=True).click()
+        page.locator('#ct').click()
+        self.assertTrue(said('rf').endswith('lived in South Australia, New South Wales and Victoria'), said('rf'))
+        self.assertEqual(cell('rf').locator('path.cut').count(), 3)
+        self.assertTrue(said('rm').endswith('no Australian state known'))
+        self.assertTrue(said('rff').endswith('no Australian state known'))
+        self.assertNotIn('Queensland', page.locator('#status').text_content())
+        self.shot(page, 'states')
+        for view in ('Branches', 'Sideways', '3D', 'Fan'):
+            page.get_by_role('button', name=view, exact=True).click()
+        page.locator('#ct').click()
+        self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '0')
         self.assertEqual(self.errors, [])
 
     def test_no_places_hides_countries(self):
