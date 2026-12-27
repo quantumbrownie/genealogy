@@ -91,6 +91,8 @@ python3 -m unittest discover tests
 
 The page tests need `pip install playwright` and `playwright install chromium`, and are skipped without them.
 
+GitHub Actions runs all the tests on every pull request and every push to `main`, and fails if any are skipped.
+
 ## Licence and credits
 
 The code is under the [MIT licence](LICENSE). The map data keeps its own terms:
