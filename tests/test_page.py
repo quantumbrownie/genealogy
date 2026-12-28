@@ -229,10 +229,10 @@ class Page(unittest.TestCase):
         page.locator('#ct').click()
         fill = lambda name: page.locator(f'#fan [aria-label^="{name}"] path.s').first.get_attribute('fill')
         said = lambda name: page.locator(f'#fan [aria-label^="{name}"]').first.get_attribute('aria-label')
-        self.assertEqual(fill('Walter Ashgrove'), 'var(--c0)')  # born and died in Australia, the commonest
-        self.assertEqual(fill('Pietro Moretti'), 'var(--c1)')
+        self.assertEqual(fill('Walter Ashgrove'), 'var(--k-au)')  # born and died in Australia
+        self.assertEqual(fill('Pietro Moretti'), 'var(--k-it)')
         # Samuel was born in England and died in Australia, so England is on the outside
-        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill('Samuel Ashgrove')), ['var(--c0)', 'var(--c2)'])
+        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill('Samuel Ashgrove')), ['var(--k-au)', 'var(--k-en)'])
         self.assertIn('born in England, died in Australia', said('Samuel Ashgrove'))
         self.assertEqual(fill('Daniel Ashgrove'), 'var(--line)')
         self.assertIn('countries not known', said('Daniel Ashgrove'))
@@ -241,7 +241,7 @@ class Page(unittest.TestCase):
             self.assertIn(word, key)
         for _ in range(3):  # lived-in, states, then off again
             page.locator('#ct').click()
-        self.assertNotIn('var(--c0)', fill('Walter Ashgrove'))
+        self.assertNotIn('var(--k-au)', fill('Walter Ashgrove'))
         self.assertEqual(self.errors, [])
 
     def test_countries_show_in_every_view(self):
@@ -272,9 +272,9 @@ class Page(unittest.TestCase):
         page.locator('#ct').click()
         # stops run from the inside (death) to the outside (birth)
         stops = lambda k: page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", page.locator(f'#fan [aria-label^="P{k},"] path.s').first.get_attribute('fill'))
-        self.assertEqual(stops('rf'), ['var(--line)', 'var(--c0)'])
-        self.assertEqual(stops('rm'), ['var(--c0)', 'var(--line)'])
-        self.assertEqual(page.locator('#fan [aria-label^="Prff,"] path.s').first.get_attribute('fill'), 'var(--c0)')
+        self.assertEqual(stops('rf'), ['var(--line)', 'var(--k-en)'])
+        self.assertEqual(stops('rm'), ['var(--k-en)', 'var(--line)'])
+        self.assertEqual(page.locator('#fan [aria-label^="Prff,"] path.s').first.get_attribute('fill'), 'var(--k-en)')
         self.assertNotIn('Paler', page.locator('#status').text_content())
         self.assertEqual(page.locator('#ov').count(), 0)
         self.assertEqual(self.errors, [])
@@ -316,9 +316,9 @@ class Page(unittest.TestCase):
         self.assertTrue(said('rf').endswith('born in England') and 'probably' not in said('rf'))
         self.assertTrue(said('rm').endswith('countries not known'))
         self.assertTrue(said('rmf').endswith('probably born in China'))
-        # England has the only recorded place, so it keeps the first colour
+        # the recorded birthplace wins, in England's colour
         fill = page.locator('#fan [aria-label^="Prf,"] path.s').first.get_attribute('fill')
-        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill), ['var(--line)', 'var(--c0)'])
+        self.assertEqual(page.evaluate("u=>[...document.querySelector(u.slice(4,-1)).children].map(s=>s.style.stopColor)", fill), ['var(--line)', 'var(--k-en)'])
         self.assertEqual(self.errors, [])
 
     def test_probable_deaths_are_dotted_on_the_inner_half(self):
