@@ -11,6 +11,7 @@ An interactive family tree in a single web page, with no build step.
 - **Human verified:** on a tree you can edit, tag each entry you have checked yourself. The tag sits beside how sure the tree is.
 - **Countries:** colour everyone by the country they were born in, split with the colour of another country if they died there. Read from the end of `birthPlace` and `deathPlace`; when only one is known, only that half is coloured. A country that is only probable, for either, shows as dots.
 - **Leads:** open questions sorted into the most promising, those that need a person, dead ends and the rest.
+- **In Chinese:** with `nativeLang` set to `zh`, a button turns the page Chinese, including how people are related. See [Chinese](#chinese).
 - **Records, timeline, map and story,** all linked to the people they're about.
 
 The family in this repo is invented.
@@ -91,10 +92,27 @@ A record with `status: "lead"` is an open question. It shows on the Leads page i
 | `editable` | `true` turns on editing. See below |
 | `showLeads` | `true` shows the Leads page when the tree is read-only. Without it, leads are hidden everywhere on the page, but anyone can still read them in `family.json` if you built it with `--leads`. An editable tree always shows them |
 | `nativeLang` | Language code for `native` names, such as `zh` or `el` |
+| `zh` | Chinese for the `title`, `heading`, `badge` and `leadsNote`, as `{"English": "中文"}` |
 | `home` | A place without a country that matches `match` counts as `name` in the Countries view |
 | `places` | Extra map places, as `[name, country code, latitude, longitude]` |
 | `near` | Small places to pin at a bigger one nearby |
 | `mapCentre`, `leadsNote` | Longitude at the middle of the map, and a note above unproved events |
+
+## Chinese
+
+With `nativeLang` set to `zh`, a 中文 button beside Search switches the page to simplified Chinese and back, and the browser remembers the choice. Menus, dates, countries and family relationships are built in. People with a `native` name are shown by it first.
+
+Your own text is translated in a seventh part of the data, `zh`. Each entry is a list of pairs, one for each paragraph or short phrase, and any id will do:
+
+```json
+"zh": { "people-rm": { "pairs": [{ "en": "She kept bees.", "zh": "她养蜂。" }, { "en": "Rivertown", "zh": "河镇" }] } }
+```
+
+- The English has to match a whole paragraph exactly. Anything without a match stays in English, so an edited paragraph goes back to English until its pair is updated.
+- A place such as `Rivertown, China` is turned round when every part of it is known.
+- Paragraphs are split at blank lines. An empty `zh` hides a paragraph that isn't needed in Chinese.
+- `build_shared.py` copies a pair only if its English is in the shared copy.
+- On a tree you can edit, this is a `zh` collection in the database.
 
 ## Editing
 

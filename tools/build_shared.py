@@ -9,6 +9,7 @@ What it leaves out:
   * people and events whose link to the family isn't found yet (sure: "lead")
   * leads, unless you pass --leads
   * for anyone who may be living: everything except the name and how they are related
+  * Chinese wording (zh) for anything the shared copy doesn't say
   * human verified tags that are out of date, or on someone the shared copy doesn't show
 
 Someone counts as past if they have a death date, were born at least --years ago
@@ -83,7 +84,33 @@ def build(full, years=110, leads=False):
                 r['rec'] = [x for x in r['rec'] if x in out['records']]
     if full.get('checks'):
         out['checks'] = ticks(full, out)
+    if full.get('zh'):
+        out['zh'] = chinese(full['zh'], out)
     return out, names_only, sorted(gone)
+
+
+def chinese(zh, out):
+    """The Chinese wording to share: only for English that is in the shared copy.
+
+    Each entry is a list of pairs, one for a paragraph or a short phrase. A pair is kept
+    only if its English is still there, so the Chinese can't say more than the English.
+    """
+    have = []
+
+    def texts(v):
+        if isinstance(v, str):
+            have.append(v)
+        for x in v.values() if isinstance(v, dict) else v if isinstance(v, list) else ():
+            texts(x)
+
+    texts({k: v for k, v in out.items() if k not in ('zh', 'checks')})
+    parts = {p.strip() for t in have for p in [t, *t.split('\n\n'), *t.split(', '), *t.split(' · ')]}
+    kept = {}
+    for k, d in zh.items():
+        pairs = [p for p in d.get('pairs', []) if p['en'].strip() in parts]
+        if pairs:
+            kept[k] = {'pairs': pairs}
+    return kept
 
 
 def ticks(full, out):
