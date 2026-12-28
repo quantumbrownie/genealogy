@@ -4,7 +4,7 @@ An interactive family tree in a single web page, with no build step.
 
 ![The fan view, showing an invented family](docs/fan.png)
 
-- **Four views of the tree:** a zoomable fan chart, branches with siblings and cousins, a sideways chart that opens one side at a time, and a 3D view where height is time.
+- **Four views of the tree:** a zoomable fan chart, branches with siblings and cousins, a sideways chart that opens one side at a time, and a 3D view where each line is one life and height is time. Play the years, look from above, or tap someone to light up how they lead to the centre.
 - **Centre on anyone,** or on a couple, and see their ancestors and descendants.
 - **Paths:** see how any two people are related, step by step.
 - **Honest about doubt:** anyone who isn't proved yet is drawn pale and striped.

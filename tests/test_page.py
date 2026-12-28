@@ -5,7 +5,7 @@
 
 Without internet, set LIBS to a folder holding d3.min.js and topojson-client.min.js.
 """
-import functools, http.server, json, os, threading, unittest
+import functools, http.server, itertools, json, os, threading, unittest
 
 try:
     from playwright.sync_api import sync_playwright
@@ -87,6 +87,34 @@ class Page(unittest.TestCase):
                 self.shot(page, f'{name}{size[0]}')
             self.assertEqual(self.errors, [])
             page.close()
+
+    def test_3d(self):
+        page = self.open(size=(1280, 800))
+        page.emulate_media(reduced_motion='reduce')
+        # 3D starts coloured by country, and leaves the other views as they were
+        self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '0')
+        page.get_by_role('button', name='3D', exact=True).click()
+        self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '1')
+        page.get_by_role('slider', name='Year').fill('1900')
+        self.assertRegex(page.locator('#t3n').text_content(), r'about \d+ alive')
+        page.get_by_role('button', name='From above').click()
+        self.assertEqual(page.locator('#t3a').get_attribute('aria-pressed'), 'true')
+        page.get_by_role('button', name='Fit the whole tree').click()
+        self.assertEqual(page.locator('#t3a').get_attribute('aria-pressed'), 'false')
+        # find someone by tapping across the picture
+        page.get_by_role('slider', name='Year').press('End')
+        page.wait_for_timeout(1500)
+        for y, x in itertools.product((300, 420, 500), range(200, 900, 16)):
+            page.mouse.click(x, y)
+            if page.locator('#panel').is_visible():
+                break
+        self.assertTrue(page.locator('#panel h2').text_content())
+        page.wait_for_timeout(300)
+        page.get_by_role('button', name='Close').click()
+        page.get_by_role('button', name='Fan', exact=True).click()
+        self.assertFalse(page.locator('#t3').is_visible())
+        self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '0')
+        self.assertEqual(self.errors, [])
 
     def test_map_finds_the_places(self):
         page = self.open()
