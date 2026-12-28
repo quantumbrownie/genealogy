@@ -457,6 +457,77 @@ class Page(unittest.TestCase):
             self.assertTrue(page.evaluate("(n=>n.scrollWidth<=n.clientWidth)(document.querySelector('nav'))"), width)
             page.close()
 
+    # an invented Chinese family, with one paragraph nobody has translated
+    MEI = {'people': {'r': {'name': 'Ann Lin', 'sure': 'confirmed'},
+                      'rm': {'name': 'Mei Lin', 'native': '林梅', 'sure': 'confirmed', 'sex': 'f', 'born': '3 May 1950', 'birthPlace': 'Rivertown, China',
+                             'notes': 'She kept bees.\n\nShe also painted.'},
+                      'rmf': {'name': 'Bo Lin', 'native': '林波', 'sure': 'told', 'born': '1920'}, 'rmm': {'name': 'Mei’s mother', 'sure': 'unsure'}},
+           'kin': {'tao': {'name': 'Tao Lin', 'native': '林涛', 'under': 'rmf', 'sex': 'm', 'born': '1953', 'sure': 'told'},
+                   'jun': {'name': 'Jun Lin', 'native': '林军', 'under': 'tao', 'sex': 'm', 'sure': 'told'}},
+           'zh': {'people-rm': {'pairs': [{'en': 'She kept bees.', 'zh': '她养蜂。'}, {'en': 'Mei’s mother', 'zh': '林梅的母亲'}, {'en': 'Rivertown', 'zh': '河镇'}]}}}
+
+    def chinese(self, **k):
+        page = self.open(config={'title': 'The Lins', 'editable': True, 'nativeLang': 'zh', 'zh': {'The Lins': '林家'}}, stub=self.MEI, **k)
+        page.locator('#lang').click()
+        page.wait_for_timeout(200)
+        return page
+
+    def test_the_page_turns_chinese_and_back(self):
+        page = self.chinese()
+        self.assertEqual((page.title(), page.evaluate('document.documentElement.lang')), ('林家', 'zh-Hans'))
+        self.assertEqual(page.locator('nav button').all_text_contents(), ['家谱', '资料', '线索', '时间', '地点', '故事'])
+        self.assertIn('林梅的母亲', page.locator('#fan').text_content())
+        page.locator('#fan [aria-label^="林梅"]').first.press('Enter')
+        panel = page.locator('#panel').text_content()
+        for said in ('林梅', 'Mei Lin', '1950年5月3日', '中国河镇', '她养蜂。', 'She also painted.'):
+            self.assertIn(said, panel)
+        self.assertNotIn('She kept bees', panel)
+        page.reload()
+        page.wait_for_function("/人/.test(document.getElementById('status').textContent)")
+        page.locator('#lang').click()
+        self.assertEqual((page.title(), page.locator('#lang').text_content()), ('The Lins', '中文'))
+        page.locator('#fan [aria-label^="Mei Lin"]').first.press('Enter')
+        self.assertIn('She kept bees.', page.locator('#panel').text_content())
+        self.assertEqual(self.errors, [])
+
+    def test_relatives_are_named_the_chinese_way(self):
+        page = self.chinese()
+        self.assertIn('外祖父', page.locator('#fan [aria-label^="林波"]').first.get_attribute('aria-label'))
+        page.locator('#tvb').click()
+        for name, how in (('林涛', '舅舅'), ('林军', '表兄弟')):
+            page.locator('#kinl .n', has_text=name).click()
+            self.assertIn(how, page.locator('#panel').text_content())
+            page.keyboard.press('Escape')
+
+    def test_every_view_opens_in_chinese(self):
+        for size in ((320, 700), (1280, 800)):
+            page = self.chinese(size=size)
+            self.assertTrue(page.evaluate("[...document.querySelectorAll('nav button')].every(b=>b.scrollHeight<=b.clientHeight+1)&&(n=>n.scrollWidth<=n.clientWidth)(document.querySelector('nav'))"), size)
+            self.assertLessEqual(page.locator('#lang').evaluate('b=>b.getBoundingClientRect().right'), size[0])
+            for button in ('#tvb', '#tvs', '#tv3', '#tvf', *(f'nav [data-v={v}]' for v in ('records', 'leads', 'timeline', 'places', 'story', 'tree'))):
+                page.locator(button).click()
+                page.wait_for_timeout(200)
+            self.shot(page, f'chinese{size[0]}')
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_saving_in_chinese_keeps_the_names_as_they_were(self):
+        page = self.chinese()
+        page.locator('#fan [aria-label^="林梅"]').first.press('Enter')
+        page.locator('#panel .hvb').click()
+        page.wait_for_function("window.__st.checks?.rm?.name=='Mei Lin'")
+        page.locator('#panel').get_by_role('button', name='编辑', exact=True).click()
+        self.assertEqual((page.locator('#f-name').input_value(), page.locator('#f-notes').input_value()), ('Mei Lin', self.MEI['people']['rm']['notes']))
+        page.locator('#f-work').fill('Beekeeper')
+        page.locator('#panel button[type=submit]').click()
+        page.wait_for_function("window.__st.people.rm.work=='Beekeeper'")
+        self.assertEqual(page.evaluate('[__st.people.rm.name,__st.people.rm.native]'), ['Mei Lin', '林梅'])
+        self.assertEqual(self.errors, [])
+
+    def test_no_language_button_without_chinese_names(self):
+        page = self.open()
+        self.assertTrue(page.locator('#lang').is_hidden())
+
     def test_editing_saves(self):
         with open(os.path.join(APP, '..', 'sample', 'full.json'), encoding='utf-8') as f:
             full = json.load(f)

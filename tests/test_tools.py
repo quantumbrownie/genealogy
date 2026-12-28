@@ -92,6 +92,14 @@ class Shared(unittest.TestCase):
     def test_an_undo_is_shared(self):
         self.assertEqual(self.ticks({'rff': {'person': 'rff', 'off': True}}), {'rff': {'person': 'rff', 'off': True}})
 
+    def test_chinese_is_shared_only_for_english_that_is_shared(self):
+        rmm = FULL['people']['rmm']
+        zh = {'people-rmm': {'pairs': [{'en': rmm['private'], 'zh': '私事'}, {'en': 'Eleni Moretti', 'zh': '埃莱尼'}, {'en': 'Greece', 'zh': '希腊'}]},
+              'people-rf': {'pairs': [{'en': FULL['people']['rf']['born'], 'zh': '生日'}]}}
+        self.assertEqual(build({**FULL, 'zh': zh})[0]['zh'],
+                         {'people-rmm': {'pairs': [{'en': 'Eleni Moretti', 'zh': '埃莱尼'}, {'en': 'Greece', 'zh': '希腊'}]}})
+        self.assertNotIn('zh', self.out)
+
     def test_the_sample_page_is_up_to_date(self):
         with open(os.path.join(ROOT, 'app', 'family.json'), encoding='utf-8') as f:
             self.assertEqual(json.load(f), build(FULL, leads=True)[0])
