@@ -82,6 +82,14 @@ A record with `status: "lead"` is an open question. It shows on the Leads page i
 
 `build_shared.py` leaves leads out of the shared copy unless you add `--leads`.
 
+## Check for slips
+
+```sh
+python3 tools/check_tree.py app/family.json
+```
+
+It looks for things that can't be right: a date it can't read, a death before a birth, a parent too young or too old, a child born after a parent died, a marriage after a death, an event that disagrees with the entry, or a link to something that isn't there. It only reports. Clashes involving someone marked unsure are listed as worth a look and don't fail it. For a private tree, give it the database exports instead (`people=FILE kin=FILE records=FILE events=FILE`), and list clashes you mean to keep in a file passed with `--accepted`.
+
 ## Settings
 
 `app/config.json`:
