@@ -168,7 +168,7 @@ class Page(unittest.TestCase):
         page = self.open(size=(1280, 800))
         page.emulate_media(reduced_motion='reduce')
         self.rings(page)
-        names = lambda: page.evaluate("[...document.querySelectorAll('#rg text.n')].map(t => t.textContent).sort()")
+        names = lambda: page.evaluate("[...document.querySelectorAll('#rg text.n')].filter(t => t.checkVisibility({visibilityProperty: true})).map(t => t.textContent).sort()")
         # opening someone fades the other names and leaves them where they are
         before = names()
         page.locator('#rg .nd').last.press('Enter')
@@ -179,7 +179,7 @@ class Page(unittest.TestCase):
         for _ in range(3):
             before = names()
             self.assertTrue(before)
-            for dx, dy in ((160, 90), (-420, 30), (200, -260)):
+            for dx, dy in ((160, 90), (-420, 30), (200, -260), (0, -300)):
                 page.mouse.move(700, 450)
                 page.mouse.down()
                 page.mouse.move(700 + dx, 450 + dy, steps=6)
