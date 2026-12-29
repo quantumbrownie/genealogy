@@ -5,7 +5,7 @@
 
 Without internet, set LIBS to a folder holding d3.min.js and topojson-client.min.js.
 """
-import functools, http.server, itertools, json, os, threading, unittest
+import functools, http.server, itertools, json, os, re, threading, unittest
 
 try:
     from playwright.sync_api import sync_playwright
@@ -115,6 +115,77 @@ class Page(unittest.TestCase):
         self.assertFalse(page.locator('#t3').is_visible())
         self.assertEqual(page.locator('#ct').get_attribute('data-mode'), '0')
         self.assertEqual(self.errors, [])
+
+    def rings(self, page):
+        page.emulate_media(reduced_motion='reduce')
+        page.get_by_role('button', name='Rings', exact=True).click()
+        page.wait_for_selector('#rg .nd')
+        return page.evaluate('''()=>Object.fromEntries([...document.querySelectorAll('#rg .nd')].map(e=>{const m=e.getAttribute('transform').match(/translate\\(([^,]+),([^)]+)/);return[e.dataset.k,Math.hypot(m[1],m[2])]}))''')
+
+    def test_rings_put_earlier_births_further_out(self):
+        page = self.open(size=(1280, 800))
+        out = self.rings(page)
+        with open(os.path.join(APP, 'family.json'), encoding='utf-8') as f:
+            people = json.load(f)['people']
+        self.assertEqual(set(out), set(people) - {'r'})
+        born = {k: int(re.search(r'\d{4}', p['born'])[0]) for k, p in people.items() if k != 'r' and re.search(r'\d{4}', p.get('born') or '')}
+        self.assertGreater(len(born), 5)
+        for a, b in itertools.combinations(born, 2):
+            if born[a] < born[b]:
+                self.assertGreater(out[a], out[b], (a, b))
+        self.shot(page, 'rings')
+        self.assertEqual(self.errors, [])
+
+    def test_rings_show_what_is_not_known(self):
+        def family(page):
+            page.route('**/family.json', lambda r: r.fulfill(json={'people': {
+                'r': {'name': 'Ann Ash'}, 'rf': {'name': 'Bob Ash', 'born': '1950', 'died': '2001', 'sure': 'confirmed'},
+                'rm': {'name': 'Cat Ash', 'nameOnly': True}, 'rff': {'name': 'Dan Ash', 'died': '1990', 'sure': 'unsure'},
+                'rfm': {'name': 'Eve Ash', 'born': 'c. 1920', 'died': '1999'}}}))
+        page = self.open(size=(1280, 800), before=family)
+        self.rings(page)
+        ring = lambda k: page.locator(f'#rg .nd[data-k={k}]')
+        self.assertIn('birth year not recorded, placed near', ring('rff').get_attribute('aria-label'))
+        self.assertIn('not certain yet', ring('rff').get_attribute('aria-label'))
+        self.assertIn('born c. 1920', ring('rfm').get_attribute('aria-label'))
+        self.assertEqual(page.locator('#rg .ed.un').count(), 1)
+        self.assertEqual(ring('rff').locator('.h').count(), 1)
+        self.assertEqual(ring('rf').locator('.h').count(), 0)
+        self.assertIn('1920?', page.locator('#rg .rt').text_content())
+        # nobody living is given a year, even a guessed one
+        self.assertNotRegex(ring('rm').get_attribute('aria-label'), r'\d{4}')
+        self.assertIn('1 of 4 have no birth year', page.locator('#sdh').text_content())
+        ring('rff').press('Enter')
+        self.assertIn('No birth year is recorded', page.locator('#panel').text_content())
+        self.assertEqual(page.locator('#rg .ed.on').count(), 2)
+        page.keyboard.press('Escape')
+        self.assertEqual(page.locator('#rg .ed.on').count(), 0)
+        ring('rm').press('Enter')
+        self.assertNotRegex(page.locator('#panel').text_content(), r'\d{4}')
+        self.assertEqual(self.errors, [])
+
+    def test_rings_work_with_the_other_buttons(self):
+        for size in ((320, 640), (1280, 800)):
+            page = self.open(size=size)
+            before = self.rings(page)
+            self.assertLessEqual(page.locator('#tv').evaluate('b=>b.getBoundingClientRect().right'), size[0])
+            for _ in range(4):
+                page.locator('#ct').click()
+            for button in ('#zi', '#zi', '#zo', '#zf'):
+                page.locator(button).click()
+                page.wait_for_timeout(300)
+            # a tap near a dot opens that person
+            box = page.locator('#rg .nd[data-k=rf] .b').bounding_box()
+            page.mouse.click(box['x'] + box['width'] / 2 + 8, box['y'] + box['height'] / 2)
+            self.assertTrue(page.locator('#panel h2').text_content())
+            page.locator('#panel button', has_text='Centre').first.click()
+            page.wait_for_timeout(200)
+            self.assertLess(page.locator('#rg .nd').count(), len(before))
+            page.locator('#fchip').click()
+            page.wait_for_timeout(200)
+            self.assertEqual(page.locator('#rg .nd').count(), len(before))
+            self.assertEqual(self.errors, [])
+            page.close()
 
     def test_map_finds_the_places(self):
         page = self.open()
@@ -504,7 +575,7 @@ class Page(unittest.TestCase):
             page = self.chinese(size=size)
             self.assertTrue(page.evaluate("[...document.querySelectorAll('nav button')].every(b=>b.scrollHeight<=b.clientHeight+1)&&(n=>n.scrollWidth<=n.clientWidth)(document.querySelector('nav'))"), size)
             self.assertLessEqual(page.locator('#lang').evaluate('b=>b.getBoundingClientRect().right'), size[0])
-            for button in ('#tvb', '#tvs', '#tv3', '#tvf', *(f'nav [data-v={v}]' for v in ('records', 'leads', 'timeline', 'places', 'story', 'tree'))):
+            for button in ('#tvr', '#tvb', '#tvs', '#tv3', '#tvf', *(f'nav [data-v={v}]' for v in ('records', 'leads', 'timeline', 'places', 'story', 'tree'))):
                 page.locator(button).click()
                 page.wait_for_timeout(200)
             self.shot(page, f'chinese{size[0]}')
