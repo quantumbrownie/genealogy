@@ -721,9 +721,9 @@ function matrix3(){const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),p=Math.cos(cam.
  for(let i=0;i<4;i++){const x=i<3?r[i]:d(r),y=i<3?u[i]:d(u),z=i<3?b[i]:d(b);M3[i*4]=x*f*Q3/W3;M3[i*4+1]=y*f;M3[i*4+2]=z*(far+2)/(2-far)+(i==3?4*far/(2-far):0);M3[i*4+3]=-z}}
 const see3=(x,y,z)=>{x*=wide3;z*=wide3;const w=M3[3]*x+M3[7]*y+M3[11]*z+M3[15];return w<2?null:[((M3[0]*x+M3[4]*y+M3[8]*z+M3[12])/w+cam.sx+1)*W3/2,(1-(M3[1]*x+M3[5]*y+M3[9]*z+M3[13])/w-cam.sy)*Q3/2,w]};
 
-// Which names show depends only on how far in you are and whether you look from the side or from above. They are picked so that they stay apart for nearly all of a full turn. Two may cross for a moment, but none come or go while the tree turns
+// Which names show depends only on how far in you are and whether From above is on. They are picked so that they stay apart for nearly all of a full turn. Two may cross for a moment, but none come or go while the tree turns
 const STEP3=1.2,low3=q=>H3(q.k)&&!lit3,size3=r=>r>=80?15:13;let set3=null,base3=900;
-function pick3(){const above=to3.pitch>.9,key=[litKey3,above,wide3.toFixed(2),Q3,base3.toFixed(1),ZH,document.fonts?.status].join('|'),v=Math.log(base3/to3.dist)/Math.log(STEP3)+1e-6;
+function pick3(){const above=$('t3a').getAttribute('aria-pressed')=='true',key=[litKey3,above,wide3.toFixed(2),Q3,base3.toFixed(1),ZH,document.fonts?.status].join('|'),v=Math.log(base3/to3.dist)/Math.log(STEP3)+1e-6;
  if(set3?.key!=key)set3={key,by:new Map,at:null,yaw:to3.yaw};const c=set3;if(c.at==null||v<c.at-.12||v>=c.at+1)c.at=Math.floor(v);
  const go=n=>c.by.get(n)||(c.by.set(n,choose3(n,n?go(n-Math.sign(n)):null,above,c.yaw)),c.by.get(n));return go(c.at)}
 function choose3(n,was,above,yaw){const dist=base3/STEP3**n,px=Q3/2/Math.tan(FOV3/2),far=Math.max(dist,L3.r*wide3*2.2),looks=[],list=[],kept=new Map,mid=up3(L3.lo)/2;
@@ -741,7 +741,7 @@ function names3(){const g=X3;g.setTransform(R3,0,0,R3,0,0);g.clearRect(0,0,W3,Q3
  for(const e of document.querySelectorAll('header,#sdh,#t3')){const b=e.getBoundingClientRect();if(b.width)text.push([b.left-4,b.top-4,b.right+4,b.bottom+4])}const free=b=>!text.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]);
  if(cam.pitch<1.1){g.font=`13px ${sans}`;g.textAlign='right';for(let y=L3.lo;y<=THIS;y+=50){let l=null;for(let j=0;j<36;j++){const q=see3(L3.x+L3.r*Math.cos(j/18*Math.PI),up3(y),L3.z+L3.r*Math.sin(j/18*Math.PI));if(q&&(!l||q[0]<l[0]))l=q}if(!l)continue;const x=Math.max(42,l[0]-6);if(!free([x-36,l[1]-9,x+2,l[1]+9]))continue;g.globalAlpha=1;g.strokeText(y,x,l[1]);g.globalAlpha=.7;g.fillText(y,x,l[1])}}
  g.textAlign='center';const hov=hov3&&L3.by.get(hov3);
- for(const{q,rank}of[...kept.values(),...hov&&hov.p.name&&!hov.p.unnamed?[{q:hov,rank:99}]:[]]){if(q.t0>T3||rank<99&&q==hov)continue;const s=see3(q.x,up3(low3(q)?Math.min(T3,q.t1):q.t0),q.z);if(s&&s[0]>0&&s[0]<W3&&s[1]>0&&s[1]<Q3)list.push([q,rank,s])}
+ for(const{q,rank}of[...kept.values(),...hov&&hov.p.name&&!hov.p.unnamed&&!kept.has(hov3)?[{q:hov,rank:99}]:[]]){if(q.t0>T3)continue;const s=see3(q.x,up3(low3(q)?Math.min(T3,q.t1):q.t0),q.z);if(s&&s[0]>0&&s[0]<W3&&s[1]>0&&s[1]<Q3)list.push([q,rank,s])}
  list.sort((a,b)=>(a[1]>=80)-(b[1]>=80)||b[2][2]-a[2][2]);
  for(const[q,rank,s]of list){const big=rank>=80,f=size3(rank);g.font=`${big?500:400} ${f}px ${sans}`;const w=g.measureText(q.p.name).width/2+4,x=Math.max(w+4,Math.min(W3-w-4,s[0])),y=s[1]+(low3(q)?14:-f*.8);if(rank<99&&!free([x-w,y-f*.62,x+w,y+f*.62]))continue;g.globalAlpha=1;g.strokeText(q.p.name,x,y);g.globalAlpha=big?1:Math.max(.5,1-Math.max(0,s[2]/cam.dist-.9)*1.1);g.fillText(q.p.name,x,y)}g.globalAlpha=1}
 function draw3(){const w=c3.clientWidth,h=c3.clientHeight;if(!w||!L3||!U3)return;const r=Math.min(2,devicePixelRatio||1);if(w!=W3||h!=Q3||r!=R3||c3.width!=Math.round(w*r)){W3=w;Q3=h;R3=r;for(const c of[c3,o3]){c.width=Math.round(w*r);c.height=Math.round(h*r)}gl.viewport(0,0,c3.width,c3.height)}
@@ -765,7 +765,7 @@ $('t3p').onclick=()=>{if(play3)return run3(false);if(T3>=THIS)year3(L3.lo);run3(
  c3.addEventListener('webglcontextlost',e=>{e.preventDefault();U3=null});c3.addEventListener('webglcontextrestored',()=>{if(tview=='3d')open3()});
  const pt=new Map;let moved=0,two=null;const xy=e=>{const r=c3.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  const hit=(x,y,r)=>{let b=null;for(const q of L3?.P||[]){if(q.p.unnamed||!q.p.name||q.t0>T3||!level3(q.k)&&cam.dist>400)continue;const a=see3(q.x,up3(q.t0),q.z),c=see3(q.x,up3(Math.min(T3,q.t1)),q.z);if(!a||!c)continue;const u=c[0]-a[0],v=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1))),d=Math.hypot(a[0]+u*t-x,a[1]+v*t-y)+(a[2]/cam.dist-1)*4-(q.a?1.5:0);if(d<r)r=d,b=q.k}return b};
- c3.addEventListener('pointerdown',e=>{c3.setPointerCapture(e.pointerId);pt.set(e.pointerId,xy(e));moved=pt.size>1?99:0;spin3=fly3=false;to3.yaw=cam.yaw;to3.pitch=cam.pitch;two=null});
+ c3.addEventListener('pointerdown',e=>{c3.setPointerCapture(e.pointerId);pt.set(e.pointerId,xy(e));moved=pt.size>1?99:0;hov3=null;spin3=fly3=false;to3.yaw=cam.yaw;to3.pitch=cam.pitch;two=null});
  c3.addEventListener('pointermove',e=>{const p=xy(e),o=pt.get(e.pointerId);if(!o){const k=e.pointerType=='mouse'?hit(...p,12):null;if(k!=hov3){hov3=k;c3.classList.toggle('pt',!!k);dirty3=true}return}
   pt.set(e.pointerId,p);if(pt.size==1){const dx=p[0]-o[0],dy=p[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;if(e.shiftKey||e.buttons==2)pan3(dx,dy);else{to3.yaw-=dx*.006;to3.pitch=Math.min(1.54,Math.max(-.25,to3.pitch+dy*.005))}}
   else{const[a,b]=[...pt.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];if(two){pan3(m[0]-two[0],m[1]-two[1]);zoom3(m[2]/Math.max(1,two[2]))}two=m}});
@@ -816,47 +816,50 @@ function ringLit(){if(!RG)return;const on=new Set;if(trail)trail.list.forEach(k=
  ringG.selectAll('.ed,.sm,.nd').classed('dim',q=>q.dim).classed('on',q=>on.has(q.k));ringG.selectAll('.nd').classed('pick',q=>q.k==ringSel)}
 const ringFree=()=>{const w=$('rg').clientWidth,h=$('rg').clientHeight,o=!$('panel').hidden,n=innerWidth<=640;return{w,h,l:10,r:w-(o&&!n?440:10),t:n?168:146,b:h-(o&&n?Math.min(h*.5,$('panel').offsetHeight)+8:n?140:84)}};
 function fitRings(ms=0){const f=ringFree();if(!RG||!f.w)return;ringMoved=false;let v=[[0,0]];for(const q of RG.P)v.push(ringAt(q.a,Math.max(q.r,RG.r(q.lo))));const room=f.w>=900?96:f.w>=600?60:6,R=RG.r0;let[x0,x1]=d3.extent(v,p=>p[0]),[y0,y1]=d3.extent(v,p=>p[1]);x0=Math.min(x0,-R);x1=Math.max(x1,R);y0=Math.min(y0,-R);y1=Math.max(y1,R);
- const k=Math.min((f.r-f.l-room*2)/(x1-x0),(f.b-f.t-Math.min(room,34)*2)/(y1-y0),2),t=d3.zoomIdentity.translate((f.l+f.r)/2-(x0+x1)/2*k,(f.t+f.b)/2-(y0+y1)/2*k).scale(k);RG.fit=k;RG.home=t;RG.room=f;RG.head=document.querySelector('header').getBoundingClientRect().bottom;RG.names=null;ringZ.scaleExtent([k*.5,Math.max(8,k*24)]);
+ const k=Math.min((f.r-f.l-room*2)/(x1-x0),(f.b-f.t-Math.min(room,34)*2)/(y1-y0),2),t=d3.zoomIdentity.translate((f.l+f.r)/2-(x0+x1)/2*k,(f.t+f.b)/2-(y0+y1)/2*k).scale(k);RG.fit=k;RG.home=t;RG.room=f;RG.clear=null;RG.head=document.querySelector('header').getBoundingClientRect().bottom;RG.names=null;ringZ.scaleExtent([k*.5,Math.max(8,k*24)]);
  ms&&!ringCalm()?rg.transition().duration(ms).call(ringZ.transform,t):rg.call(ringZ.transform,t)}
 // Dots and names keep their size on screen while the rings grow, so zooming in makes room for more names
 const ringBig=()=>$('rg').clientWidth>=600?1.15:1;
 function ringMove(){if(!RG?.fit)return;const T=ringK,k=T.k,z=ringBig()*Math.min(1.35,Math.max(.72,(k/RG.fit)**.3))/k;ringG.attr('transform',T);
  ringG.selectAll('.nd').attr('transform',q=>`translate(${q.xy})rotate(${q.a*180/Math.PI})scale(${z})`);
- ringT.selectAll('text').attr('transform',d=>{const[x,y]=T.apply(d.on);return`translate(${x+d.dx},${y+d.dy})rotate(${d.a||0})`}).attr('visibility',d=>d.q&&T.apply(d.on)[1]+d.top<RG.head?'hidden':null)}
-// Which names show depends only on how far in you are, never on where you have moved to, so names stay put while you look around. Zoom goes in steps, and each step keeps the names of the one before and adds more where there is room
+ ringT.selectAll('text').attr('transform',d=>{const[x,y]=T.apply(d.on);return`translate(${x+d.dx},${y+d.dy})rotate(${d.a||0})`}).attr('visibility',d=>T.apply(d.on)[1]+(d.top||-9)<RG.head?'hidden':null)}
+// Which names show, and which side of their dot they are on, depends only on how far in you are, never on where you have moved to or who is open, so names stay put while you look around. Zoom goes in steps. Each step keeps the names of the one before where they were and adds more where there is room
 const ringUI=()=>{const v=[...document.querySelectorAll('header>*,#tv,#sdh,#v-tree .zoom,#ct,#ctb,#pc,nav')].map(e=>e.getBoundingClientRect()).filter(b=>b.width);return(x,y,r)=>!v.some(b=>x>b.left-r&&x<b.right+r&&y>b.top-r&&y<b.bottom+r)},RSTEP=1.3,
  ringFont=()=>getComputedStyle(document.documentElement).getPropertyValue('--sans')||'sans-serif';
-function ringStep(){const key=[ringSel,[...RG.on],sel?.id,ZH,ringBig(),document.fonts?.status].join('|'),v=Math.log(ringK.k/RG.fit)/Math.log(RSTEP)+1e-6,c=RG.names?.key==key?RG.names:RG.names={key,by:new Map,at:null};
+function ringStep(){const key=[ZH,ringBig(),document.fonts?.status].join('|'),v=Math.log(ringK.k/RG.fit)/Math.log(RSTEP)+1e-6,c=RG.names?.key==key?RG.names:RG.names={key,by:new Map,at:null};
  if(c.at==null||v<c.at-.12||v>=c.at+1)c.at=Math.floor(v);
- const go=n=>c.by.get(n)||(c.by.set(n,ringNames(n,n?go(n-Math.sign(n)):null)),c.by.get(n));return go(c.at)}
-function ringNames(n,was){const k=RG.fit*RSTEP**n,T=n?d3.zoomIdentity.scale(k):RG.home,big=ringBig(),f=n?null:RG.room,clear=n?null:ringUI(),M=ringNames.m||=document.createElement('canvas').getContext('2d'),fam=ringFont(),had=new Set(was?.out.map(d=>d.q.k)),
-  used=[],dots=RG.P.map(q=>[...T.apply(q.xy),q]),out=[];
- // each name is a row of small circles, which works at any angle
- const beads=(x,y,a,w,h)=>{const n=Math.max(1,Math.ceil(w/h)),v=[];for(let i=0;i<n;i++){const s=(i+.5)*w/n;v.push([x+Math.cos(a)*s,y+Math.sin(a)*s])}return v};
- // room is kept for the years under the middle, and the middle itself
- for(const y of RG.rings){const R=RG.r(y)*k;if(R>=14)used.push([T.x,T.y+R,17])}used.push([T.x,T.y,RG.r0*k]);
- const rank=q=>(q.k==ringSel?1e4:0)+(RG.on.has(q.k)?1e3:0)+(had.has(q.k)?600:0)-(q.dim?500:0)+(q.d<3?100-q.d*10:q.tip?40-q.d*.1:60-q.d*4);
- for(const[x,y,q]of[...dots].sort((a,b)=>rank(b[2])-rank(a[2]))){if(n<0&&!had.has(q.k)||q.dim&&(RG.on.size||sel)||q.p.unnamed)continue;const nm=q.p.name;if(!nm)continue;
-  const z=q.d<3||q.k==ringSel?14:12.5,year=(y=>ZH&&!/^\d{4}$/.test(y)&&dateZh(y)||y)(ytxt(q.p.born)),yt=q.live?'':q.est?Math.round(q.y/10)*10+'?':year,h=z*.62,g=q.r1*big+5,a=q.a-Math.PI/2,back=Math.cos(a)<0,close=q.d<3||q.k==ringSel;
-  M.font=`12px ${fam}`;const wy=yt?M.measureText(yt).width+5:0;M.font=`500 ${z}px ${fam}`;let best=null;
-  // The closest family go by first name where the full one won't fit, and only parents and whoever is open go over another dot
-  for(const[t,over]of close?[[nm,0],[nick(q.k)||nm,0],...q.d<2||q.k==ringSel?[[nm,1]]:[]]:[[nm,0]]){if(best)break;const w=M.measureText(t).width+wy,m=w+100,by=u=>Math.abs(u[0]-x)<m+(u[2]>0?u[2]:0)&&Math.abs(u[1]-y)<m+(u[2]>0?u[2]:0),us=used.filter(by),ds=dots.filter(d=>d[2]!=q&&by(d)),hit=(x,y,r)=>us.some(u=>Math.hypot(u[0]-x,u[1]-y)<u[2]+r);
-   // the end of a branch is written outwards, everyone else level, on whichever side is clear. far keeps a name set to one corner from looking as if it belongs to the next dot
-   const tries=[[x+g,y,0],[x-g-w,y,0],[x-w/2,y-g-h,0],[x-w/2,y+g+h,0]],far=tries.length;if(!q.tip)tries.push([x-w,y-g-h*.6,0],[x,y-g-h*.6,0],[x-w,y+g+h*.6,0],[x,y+g+h*.6,0]);
-   const end=q.tip&&q.hi>q.lo?Math.max(0,(RG.r(q.lo)-q.r)*k-q.r1):0,e=g+(end<60?end:0);if(q.tip)tries.unshift([x+Math.cos(a)*e,y+Math.sin(a)*e,a,back,end&&end<60]);
-   tries.forEach((c,i)=>{if(best?.n===0||over&&i>=far)return;const v=beads(c[0],c[1],c[2],w,h*1.6),slim=c[2]?h*.82:h,x2=c[0]+Math.cos(c[2])*w;if(f&&(c[0]<4||x2<4||x2>f.r+6||v.some(p=>p[1]<f.t-8||p[1]>f.b+44||!clear(p[0],p[1],slim+7)))||v.some(p=>hit(p[0],p[1],slim)))return;
-    const room=slim+(i>=far?26:i>=far-2?10:3),n=ds.filter(d=>v.some(p=>Math.hypot(p[0]-d[0],p[1]-d[1])<room)).length;if(!n||over&&(!best||n<best.n))best={c,v,slim,n,w,t}})}
-  if(!best)continue;const{c,w}=best;for(const p of best.v)used.push([...p,best.slim]);
-  // held by the dot, or by the end of its smudge, so it keeps its place between steps
-  const on=c[4]?ringAt(q.a,RG.r(q.lo)):q.xy,[ox,oy]=T.apply(on),x0=c[3]?c[0]+Math.cos(c[2])*w:c[0],y0=c[3]?c[1]+Math.sin(c[2])*w:c[1];
-  out.push({q,nm:best.t,yt,z,on,dx:x0-ox,dy:y0-oy,a:(c[3]?c[2]+Math.PI:c[2])*180/Math.PI,b:best.v.map(p=>[p[0]-ox,p[1]-oy,best.slim]),top:Math.min(...best.v.map(p=>p[1]-oy-best.slim))})}
- return{out}}
-// Ring years do slide along their ring, to stay in view and clear of the names
-function ringPlace(){if(!RG?.fit)return;ringLast=performance.now();const T=ringK,k=T.k,f=ringFree(),clear=ringUI(),{out}=ringStep(),years=[],used=[];
- ringG.selectAll('.me').classed('big',q=>q.z*k>=10.5);
- for(const d of out){const[x,y]=T.apply(d.on);for(const b of d.b)used.push([x+b[0],y+b[1],b[2]])}for(const q of RG.P)used.push([...T.apply(q.xy),5]);
- for(const y of RG.rings){const R=RG.r(y)*k;if(R<14)continue;for(let i=0;i<48;i++){const a=Math.PI+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/24,x=T.x+R*Math.sin(a),yy=T.y-R*Math.cos(a);if(x<f.l+18||x>f.r-18||yy<f.t||yy>f.b+40||!clear(x,yy,14)||Math.hypot(x-T.x,yy-T.y)<RG.r0*k+10||i&&used.some(u=>Math.hypot(u[0]-x,u[1]-yy)<u[2]+17))continue;used.push([x,yy,17]);years.push({y,on:T.invert([x,yy]),dx:0,dy:0});break}}
- ringT.selectAll('text').data([...years,...out],d=>d.q?d.q.k:'y'+d.y).join('text').attr('class',d=>d.q?'n':'yl').attr('font-size',d=>d.z||13).attr('dy','.34em').each(function(d){if(this._d==d)return;this._d=d;this.replaceChildren(document.createTextNode(d.q?d.nm:d.y));if(d.yt){const s=document.createElementNS('http://www.w3.org/2000/svg','tspan');s.setAttribute('dx',5);s.setAttribute('font-size',12);s.textContent=d.yt;this.append(s)}});ringMove()}
+ const go=n=>c.by.get(n)||(c.by.set(n,ringNames(n,n?go(n-Math.sign(n)):null)),c.by.get(n)),s=go(c.at),pick=[ringSel,...RG.on].join();
+ // someone picked out who has no name yet gets one, over the faded names if need be
+ if(s.pick!=pick){s.pick=pick;s.more=[];const has=new Set(s.out.map(d=>d.q.k)),used=[...s.fixed,...s.out.filter(d=>!d.q.dim).flatMap(ringBeads(s.T))];
+  for(const q of[RG.by.get(ringSel),...RG.P])if(q&&!q.me&&RG.on.has(q.k)&&!has.has(q.k)){has.add(q.k);const d=ringName(q,s,used)||(q.k==ringSel?ringName(q,s,[]):null);if(d){s.more.push(d);used.push(...ringBeads(s.T)(d))}}}
+ return s}
+const ringBeads=T=>d=>{const[x,y]=T.apply(d.on);return d.b.map(p=>[x+p[0],y+p[1],p[2]])};
+function ringNames(n,was){const k=RG.fit*RSTEP**n,T=n?d3.zoomIdentity.scale(k):RG.home,s={T,k,n,fixed:[[T.x,T.y,RG.r0*k]],dots:RG.P.map(q=>[...T.apply(q.xy),q]),out:[],years:[],pick:null},had=new Map(was?.out.map(d=>[d.q.k,d]));
+ // the years stand under the middle, and again round the ring as it grows
+ for(const y of RG.rings){const R=RG.r(y)*k;if(R>=14&&R>RG.r0*k+10){s.fixed.push([T.x,T.y+R,17]);s.years.push({y,j:0,on:ringAt(Math.PI,RG.r(y)),dx:0,dy:0})}}
+ const rank=q=>(had.has(q.k)?600:0)+(q.d<3?100-q.d*10:q.tip?40-q.d*.1:60-q.d*4),used=[...s.fixed];
+ for(const q of[...RG.P].sort((a,b)=>rank(b)-rank(a))){if(n<0&&!had.has(q.k))continue;const d=ringName(q,s,used,had.get(q.k));if(d){s.out.push(d);used.push(...ringBeads(T)(d))}}
+ for(const y of RG.rings){const r=RG.r(y),R=r*k,m=Math.min(24,Math.floor(2*Math.PI*R/340));for(let j=1;j<m;j++)for(const e of[0,.12,-.12,.24,-.24]){const at=ringAt(Math.PI+(j+e)*2*Math.PI/m,r),[x,yy]=T.apply(at);if(!n&&(x<RG.room.l+18||x>RG.room.r-18||yy<RG.room.t||yy>RG.room.b+40||!RG.clear(x,yy,14))||[...used,...s.dots.map(d=>[d[0],d[1],5])].some(u=>Math.hypot(u[0]-x,u[1]-yy)<u[2]+17))continue;used.push([x,yy,17]);s.years.push({y,j,on:at,dx:0,dy:0});break}}
+ return s}
+// Finds room for one name, trying the side it was on before first
+function ringName(q,s,used,was){const nm=q.p.name;if(q.p.unnamed||!nm)return null;const{T,k,n}=s,[x,y]=T.apply(q.xy),big=ringBig(),f=n?null:RG.room,clear=n?null:RG.clear||=ringUI(),M=ringName.m||=document.createElement('canvas').getContext('2d'),fam=ringFont(),near=q.d<3,
+  // each name is a row of small circles, which works at any angle
+  beads=(x,y,a,w,h)=>{const n=Math.max(1,Math.ceil(w/h)),v=[];for(let i=0;i<n;i++){const s=(i+.5)*w/n;v.push([x+Math.cos(a)*s,y+Math.sin(a)*s])}return v},
+  z=near?14:12.5,year=(y=>ZH&&!/^\d{4}$/.test(y)&&dateZh(y)||y)(ytxt(q.p.born)),yt=q.live?'':q.est?Math.round(q.y/10)*10+'?':year,h=z*.62,g=q.r1*big+5,a=q.a-Math.PI/2,back=Math.cos(a)<0,force=q.d<2||q.k==ringSel;
+ M.font=`12px ${fam}`;const wy=yt?M.measureText(yt).width+5:0;M.font=`500 ${z}px ${fam}`;let best=null;
+ // The closest family go by first name where the full one won't fit, and only parents and whoever is open go over another dot
+ for(const[t,over]of[[nm,0],...near||force?[[nick(q.k)||nm,0]]:[],...force?[[nm,1]]:[]]){if(best)break;const w=M.measureText(t).width+wy,m=w+100,by=u=>Math.abs(u[0]-x)<m+(u[2]>0?u[2]:0)&&Math.abs(u[1]-y)<m+(u[2]>0?u[2]:0),us=used.filter(by),ds=s.dots.filter(d=>d[2]!=q&&by(d)),hit=(x,y,r)=>us.some(u=>Math.hypot(u[0]-x,u[1]-y)<u[2]+r);
+  // the end of a branch is written outwards, everyone else level, on whichever side is clear. The last number is how clear of other dots it must be, so that a name set to one corner doesn't look as if it belongs to the next dot
+  const tries=[['r',x+g,y,3],['l',x-g-w,y,3],['u',x-w/2,y-g-h,10],['d',x-w/2,y+g+h,10]].map(([id,x,y,room])=>({id,x,y,a:0,room}));if(!q.tip)for(const[id,X,Y]of[['ul',x-w,y-g-h*.6],['ur',x,y-g-h*.6],['dl',x-w,y+g+h*.6],['dr',x,y+g+h*.6]])tries.push({id,x:X,y:Y,a:0,room:26});
+  const end=q.tip&&q.hi>q.lo?Math.max(0,(RG.r(q.lo)-q.r)*k-q.r1):0,out=end>0&&(was?was.out:end<60),e=g+(out?end:0);if(q.tip)tries.unshift({id:'o',x:x+Math.cos(a)*e,y:y+Math.sin(a)*e,a,back,out,room:3});
+  if(was)tries.sort((a,b)=>(b.id==was.id)-(a.id==was.id));
+  for(const c of tries){if(best?.n===0)break;if(over&&c.room>20)continue;const v=beads(c.x,c.y,c.a,w,h*1.6),slim=c.a?h*.82:h,x2=c.x+Math.cos(c.a)*w;if(f&&(c.x<4||x2<4||x2>f.r+6||v.some(p=>p[1]<f.t-8||p[1]>f.b+44||!clear(p[0],p[1],slim+7)))||v.some(p=>hit(p[0],p[1],slim)))continue;
+   const n=ds.filter(d=>v.some(p=>Math.hypot(p[0]-d[0],p[1]-d[1])<slim+(was?.id==c.id?3:c.room))).length;if(!n||over&&(!best||n<best.n))best={c,v,slim,n,w,t}}}
+ if(!best)return null;const{c,w}=best,on=c.out?ringAt(q.a,RG.r(q.lo)):q.xy,[ox,oy]=T.apply(on),x0=c.back?c.x+Math.cos(c.a)*w:c.x,y0=c.back?c.y+Math.sin(c.a)*w:c.y;
+ // held by the dot, or by the end of its smudge, so it keeps its place between steps
+ return{q,nm:best.t,yt,z,id:c.id,out:!!c.out,on,dx:x0-ox,dy:y0-oy,a:(c.back?c.a+Math.PI:c.a)*180/Math.PI,b:best.v.map(p=>[p[0]-ox,p[1]-oy,best.slim]),top:Math.min(...best.v.map(p=>p[1]-oy-best.slim))}}
+function ringPlace(){if(!RG?.fit)return;ringLast=performance.now();RG.clear||=ringUI();const s=ringStep(),k=ringK.k;ringG.selectAll('.me').classed('big',q=>q.z*k>=10.5);
+ ringT.selectAll('text').data([...s.years,...s.out,...s.more],d=>d.q?d.q.k:'y'+d.y+'-'+d.j).join('text').attr('class',d=>d.q?'n':'yl').classed('dim',d=>!!d.q?.dim).attr('font-size',d=>d.z||13).attr('dy','.34em').each(function(d){if(this._d==d)return;this._d=d;this.replaceChildren(document.createTextNode(d.q?d.nm:d.y));if(d.yt){const s=document.createElementNS('http://www.w3.org/2000/svg','tspan');s.setAttribute('dx',5);s.setAttribute('font-size',12);s.textContent=d.yt;this.append(s)}}).order();ringMove()}
 // what the panel has open is picked out, and moved clear of the panel if that would cover it
 function ringOpen(){if(tview!='rings'||!RG)return;const k=!$('panel').hidden&&opened&&'pk'.includes(opened[0])?opened[1]:null;ringSel=RG.by.has(k)?k:null;ringLit();ringPlace();if(!ringSel)return;const f=ringFree(),[x,y]=ringK.apply(RG.by.get(k).xy);if(x<f.l+20||x>f.r-20||y<f.t+10||y>f.b-14){ringMoved=true;const t=ringK.translate(((f.l+f.r)/2-x)/ringK.k,((f.t+f.b)/2-y)/ringK.k);ringCalm()?rg.call(ringZ.transform,t):rg.transition().duration(300).call(ringZ.transform,t)}}
 const ringNote=k=>{const q=tview=='rings'&&RG?.by.get(k);return q?.est?el('p',{class:'meta',style:'margin-top:12px'},q.live?L('Placed on the rings by a guess. Living people’s birth years are left out.','在年轮上的位置为推测。在世者的出生年份不显示。'):L(`No birth year is recorded. Placed near ${Math.round(q.y/10)*10}, going by the family around them.`,`没有出生年份记录。根据亲属推测，约放在${Math.round(q.y/10)*10}年。`)):null};

@@ -169,6 +169,13 @@ class Page(unittest.TestCase):
         page.emulate_media(reduced_motion='reduce')
         self.rings(page)
         names = lambda: page.evaluate("[...document.querySelectorAll('#rg text.n')].map(t => t.textContent).sort()")
+        # opening someone fades the other names and leaves them where they are
+        before = names()
+        page.locator('#rg .nd').last.press('Enter')
+        page.wait_for_timeout(200)
+        self.assertGreaterEqual(set(names()), set(before))
+        page.keyboard.press('Escape')
+        self.assertEqual(names(), before)
         for _ in range(3):
             before = names()
             self.assertTrue(before)
@@ -201,8 +208,9 @@ class Page(unittest.TestCase):
         page.wait_for_timeout(300)
         before = names()
         self.assertGreater(len(before), 3)
+        # round, and tipped over until it is seen from above
         for x in range(560, 1100, 60):
-            page.mouse.move(x, 400, steps=2)
+            page.mouse.move(x, 400 + (x - 560) // 2, steps=2)
             page.wait_for_timeout(100)
             self.assertEqual(names(), before)
         page.mouse.up()
