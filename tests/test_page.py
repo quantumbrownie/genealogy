@@ -164,6 +164,58 @@ class Page(unittest.TestCase):
         self.assertNotRegex(page.locator('#panel').text_content(), r'\d{4}')
         self.assertEqual(self.errors, [])
 
+    def test_names_stay_the_same_while_moving_the_rings(self):
+        page = self.open(size=(1280, 800))
+        page.emulate_media(reduced_motion='reduce')
+        self.rings(page)
+        names = lambda: page.evaluate("[...document.querySelectorAll('#rg text.n')].filter(t => t.checkVisibility({visibilityProperty: true})).map(t => t.textContent).sort()")
+        # opening someone fades the other names and leaves them where they are
+        before = names()
+        page.locator('#rg .nd').last.press('Enter')
+        page.wait_for_timeout(200)
+        self.assertGreaterEqual(set(names()), set(before))
+        page.keyboard.press('Escape')
+        self.assertEqual(names(), before)
+        for _ in range(3):
+            before = names()
+            self.assertTrue(before)
+            for dx, dy in ((160, 90), (-420, 30), (200, -260), (0, -300)):
+                page.mouse.move(700, 450)
+                page.mouse.down()
+                page.mouse.move(700 + dx, 450 + dy, steps=6)
+                page.mouse.up()
+                page.wait_for_timeout(200)
+                self.assertEqual(names(), before)
+            page.locator('#zi').click()
+            page.wait_for_timeout(500)
+        self.assertEqual(self.errors, [])
+
+    def test_names_stay_the_same_while_turning_3d(self):
+        page = self.open(size=(1280, 800))
+        page.emulate_media(reduced_motion='reduce')
+        # keep a note of the words written in the latest picture
+        page.evaluate("""() => {const p = CanvasRenderingContext2D.prototype, fill = p.fillText, wipe = p.clearRect; window.words = [];
+          p.clearRect = function (...a) {if (this.canvas.id == 'o3') words = []; return wipe.apply(this, a)};
+          p.fillText = function (t, ...a) {if (this.canvas.id == 'o3' && isNaN(t)) words.push(t); return fill.call(this, t, ...a)}}""")
+        page.get_by_role('button', name='3D', exact=True).click()
+        page.get_by_role('slider', name='Year').press('End')
+        page.wait_for_timeout(800)
+        # stop the slow turn it opens with
+        page.mouse.move(500, 400)
+        page.mouse.down()
+        page.mouse.move(520, 400, steps=3)
+        names = lambda: page.evaluate('[...words].sort()')
+        page.wait_for_timeout(300)
+        before = names()
+        self.assertGreater(len(before), 3)
+        # round, and tipped over until it is seen from above
+        for x in range(560, 1100, 60):
+            page.mouse.move(x, 400 + (x - 560) // 2, steps=2)
+            page.wait_for_timeout(100)
+            self.assertEqual(names(), before)
+        page.mouse.up()
+        self.assertEqual(self.errors, [])
+
     def test_rings_work_with_the_other_buttons(self):
         for size in ((320, 640), (1280, 800)):
             page = self.open(size=size)
