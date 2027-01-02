@@ -91,6 +91,7 @@ body{--c-no:light-dark(#9aa3a0,#77858a)}body.v3{--c0:light-dark(#3c9629,#74cf5c)
 #panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0}#panel dt{color:var(--dim)}#panel dd{margin:0}#panel h3{font-size:20px;margin:22px 0 6px}
 .pb{font:600 13px/1 Figtree,sans-serif;vertical-align:middle;border:1px solid var(--line);border-radius:11px;padding:4px 9px;color:var(--dim);white-space:nowrap}#panel .pv{border:1.5px dashed var(--dim);border-radius:12px;padding:10px 14px;margin-top:16px}#panel .pv b{font-size:14.5px;color:var(--dim)}#panel .pv p{white-space:pre-wrap;margin-top:4px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tag.hv{background:var(--accent);color:var(--onacc);border-color:transparent}.hvb{font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:22px;border:1px dashed var(--dim);color:var(--dim);background:none}.hvb.old{border-style:solid;border-color:var(--ink);color:var(--ink)}.hvb.undo{border:0;padding:0 6px;text-decoration:underline;font-weight:400}
+#panel .proof{font-size:14.5px;color:var(--dim);padding:0 4px 4px}#panel .proof summary{cursor:pointer;padding:11px 0}#panel .proof p{margin:0 0 8px}
 #panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#panel .li{display:block;width:100%;text-align:left;border-radius:8px;padding:9px 4px;border-top:1px solid var(--line)}#panel img{width:100%;border-radius:6px;margin-top:12px}
 form{display:grid;gap:13px;margin-top:12px}form label{display:grid;gap:3px;font-size:14.5px;color:var(--dim)}form input,form select,form textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-height:44px;width:100%}form textarea{min-height:96px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.err{color:light-dark(#a3262b,#ff9d9d)}
 @media(max-width:640px){#panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:82%;border-radius:20px 20px 0 0;padding-bottom:max(28px,env(safe-area-inset-bottom))}}
@@ -239,6 +240,12 @@ Married|配偶
 Home|居住地
 Work|职业
 Parents|父母
+Evidence: strong|证据：充分
+Evidence: moderate|证据：中等
+Evidence: speculative|证据：不足，仅为推测
+Evidence for both: strong|两人的证据：充分
+Evidence for both: moderate|两人的证据：中等
+Evidence for both: speculative|两人的证据：不足，仅为推测
 Parent|父亲或母亲
 Children|子女
 Wife|妻子
@@ -344,7 +351,7 @@ function tr(t){if(!ZH||typeof t!='string'||!/[A-Za-z]|\d{4}/.test(t))return t;co
  if(k.includes('\n\n'))return k.split('\n\n').map(tr).filter(Boolean).join('\n\n');if(t.includes(' · '))return t.split(' · ').map(tr).join(' · ');
  const d=k.length<60&&(dateZh(k)??placeZh(k));return d?t.replace(k,()=>d):t}
 const SURE={told:'Family memory',confirmed:'Confirmed by a record',unsure:'Not certain yet',lead:'Link not found yet'};
-const S={people:{},records:{},events:{},story:{},groups:{},kin:{},checks:{},zh:{}};
+const S={people:{},records:{},events:{},story:{},groups:{},kin:{},checks:{},links:{},zh:{}};
 /* RAW is the data as it was saved, and what gets edited. S is what the page shows: in Chinese, a person's name in Chinese characters comes first and the English one second. */
 const RAW={...S},nl=()=>ZH?'en':CFG.nativeLang,shownAs=p=>p.native&&CJK.test(p.native)?{...p,name:p.native,native:p.name}:{...p,name:tr(p.name)};
 function put(c,d){if(d)RAW[c]=d;if(c=='zh'){said.clear();for(const[k,v]of Object.entries(CFG.zh||{}))said.set(k,v);for(const e of Object.values(RAW.zh))for(const x of e.pairs||[])said.set(x.en.trim(),x.zh);if(ZH)put('people'),put('kin')}S[c]=ZH&&(c=='people'||c=='kin')?Object.fromEntries(Object.entries(RAW[c]).map(([k,p])=>[k,shownAs(p)])):RAW[c]}
@@ -887,11 +894,14 @@ const link=(u,t)=>/^https:\/\//.test(u||'')?el('a',{href:u,target:'_blank',rel:'
 const byDate=rs=>{const k=([,r])=>r.status=='lead'?9e4:r.order>999?r.order:yr(r.when)||8e4;return[...rs].sort((a,b)=>k(a)-k(b))};
 const recBtn=([id,r])=>el('button',{class:'li',onclick:()=>record(id)},r.title||'Untitled',r.when?el('span',{class:'meta'},' · '+r.when):null);
 const sibs=s=>{const u=[s+'f',s+'m'].filter(isP),up=Object.keys(S.kin).find(k=>S.kin[k].line==s),a=u.length?under(...u):up?under(up):[];return[a.length?[el('h3',{},'Brothers and sisters'),...a.map(relBtn)]:null,ADD&&u.length?el('button',{class:'li',onclick:()=>editKin('new:'+u[0])},'+ Add a brother or sister'):null].flat()};
+/* How good the evidence is for a parent, kept in links under the parent's id as {grade, why, settle}. One line for both parents when it is the same. It is about the link, not about whoever is open. */
+const proof=q=>{const g=Object.assign({},...Object.values(S.links))[q];return isP(q)&&['strong','moderate','speculative'].includes(g?.grade)?g:null};
+const evid=(g,both)=>el('details',{class:'proof'},el('summary',{},'Evidence'+(both?' for both: ':': ')+g.grade),g.why?el('p',{},g.why):null,g.settle?el('p',{},L('What would settle it: ','可以进一步确定的资料：'),tr(g.settle)):null);
 function person(s){const p=S.people[s];if(!p)return;opened=['p',s];draft=null;
  const dl=el('dl');for(const[k,v]of[['Name at birth',p.maiden],['Born',[p.born,p.birthPlace||!p.nameOnly&&p.birthLikely&&L('probably in '+p.birthLikely,'可能在'+tr(p.birthLikely))].filter(Boolean).map(tr).join(L(', ','，'))],['Died',[p.died,p.deathPlace||!p.nameOnly&&p.deathLikely&&L('probably in '+p.deathLikely,'可能在'+tr(p.deathLikely))].filter(Boolean).map(tr).join(L(', ','，'))],['Home',p.lives],['Work',p.work]])if(v)dl.append(el('dt',{},k),el('dd',{},v));
- const rs=Object.entries(S.records).filter(([,r])=>(r.people||[]).includes(s)),ps=['f','m'].map(x=>s+x),ph=rs.find(([,r])=>r.portrait==s&&r.asset);
+ const rs=Object.entries(S.records).filter(([,r])=>(r.people||[]).includes(s)),ps=['f','m'].map(x=>s+x),pr=ps.map(proof),one=pr[0]&&pr[1]&&['grade','why','settle'].every(k=>pr[0][k]==pr[1][k]),ph=rs.find(([,r])=>r.portrait==s&&r.asset);
  const ch=foc||s!='r'?below(s):under('r');show(el('p',{class:'meta'},relAll(s)),el('h2',{},p.name||'Name unknown'),p.native?el('p',{class:'nat',lang:nl()},p.native):null,tags(s,s=='r'?null:tag(p.sure)),centreBtn(s),ph?el('button',{class:'face','aria-label':L('Open the photo of '+p.name,'打开'+p.name+'的照片'),onclick:()=>record(ph[0])},el('img',{src:picture(ph[1].asset),alt:L('Portrait of '+p.name,p.name+'的肖像')})):null,dl.children.length?dl:null,ringNote(s),p.notes?el('p',{style:'white-space:pre-wrap'},p.notes):null,priv(p),
-  ADD||ps.some(isP)?el('h3',{},'Parents'):null,ps.filter(q=>ADD||isP(q)).map(q=>isP(q)?relBtn(q):el('button',{class:'li',onclick:()=>editPerson(q)},addPar(q))),
+  ADD||ps.some(isP)?el('h3',{},'Parents'):null,...ps.filter(q=>ADD||isP(q)).map(q=>[isP(q)?relBtn(q):el('button',{class:'li',onclick:()=>editPerson(q)},addPar(q)),!one&&proof(q)?evid(proof(q)):null]),one?evid(pr[0],1):null,
   isP(mate(s))?[el('h3',{},s.endsWith('f')?'Wife':'Husband'),relBtn(mate(s))]:null,ch.length?[el('h3',{},'Children'),...ch.map(k=>relBtn(k))]:null,sibs(s),rs.length?[el('h3',{},'Records'),...byDate(rs).map(recBtn)]:null,
   ADD&&el('div',{class:'row'},el('button',{class:'pri',onclick:()=>editPerson(s)},'Edit'),el('button',{class:'sec',onclick:()=>editRecord(null,s)},'Add a photo')))}
 const fld=(n,l,v,o={})=>el('label',{},l,o.area?el('textarea',{id:'f-'+n,name:n},v||''):o.opts?(()=>{const x=el('select',{id:'f-'+n,name:n},o.opts.map(([a,b])=>el('option',{value:a},b)));x.value=v||o.opts[0][0];return x})():el('input',{id:'f-'+n,name:n,value:v||'',placeholder:o.ph,required:o.req,autocomplete:'off'}));
@@ -1029,7 +1039,7 @@ const boot=async h=>{
  if(h?.draft){const{kind,id,v}=h.draft;const w=()=>{kind=='person'?editPerson(id,v):kind=='kin'?editKin(id,v):kind=='record'?editRecord(id,null,v):editEvent(id,v);draft=h.draft};setTimeout(w,1200)}
  db=await window.claude?.use?.('db');if(!db){$('status').textContent=tr('Couldn’t open the saved family data. Editing needs the page to be a Claude artifact with a database. Sign in and reload.');return}
  const slow=setTimeout(()=>{$('status').textContent=tr('Still trying to reach the saved family data…')},10000);
- for(const c of Object.keys(S))db.collection(c).onSnapshot(q=>{put(c,Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(c=='people'&&!q.metadata?.fromCache){clearTimeout(slow);if(q.empty){$('status').textContent=tr('The tree is empty.');if(!$('v-tree').querySelector('.pri'))$('status').after(el('button',{class:'pri',style:'position:absolute;left:50%;top:45%;transform:translate(-50%,-50%)',onclick:()=>editPerson('r')},'Start with yourself'))}else $('v-tree').querySelector('.pri')?.remove()}refresh()},()=>{if(c=='groups'||c=='kin'||c=='checks'||c=='zh')return;clearTimeout(slow);$('status').textContent=tr('Lost the connection to the saved data. Reload to reconnect.')});
+ for(const c of Object.keys(S))db.collection(c).onSnapshot(q=>{put(c,Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));if(c=='people'&&!q.metadata?.fromCache){clearTimeout(slow);if(q.empty){$('status').textContent=tr('The tree is empty.');if(!$('v-tree').querySelector('.pri'))$('status').after(el('button',{class:'pri',style:'position:absolute;left:50%;top:45%;transform:translate(-50%,-50%)',onclick:()=>editPerson('r')},'Start with yourself'))}else $('v-tree').querySelector('.pri')?.remove()}refresh()},()=>{if(c=='groups'||c=='kin'||c=='checks'||c=='links'||c=='zh')return;clearTimeout(slow);$('status').textContent=tr('Lost the connection to the saved data. Reload to reconnect.')});
  assets=await window.claude.use('assets').catch(()=>null)};
 window.claude?.hot?.snapshot?.(()=>({draft}));
 fetch('config.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(c=>{settle(c);if(!ADD)return openFile();window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})});

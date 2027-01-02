@@ -254,10 +254,10 @@ class Page(unittest.TestCase):
         self.assertNotIn('Add', panel.text_content())
         self.assertFalse(page.locator('#addrec').is_visible())
 
-    def mine(self, checks=None, **k):
+    def mine(self, checks=None, links=None, **k):
         with open(os.path.join(APP, '..', 'sample', 'full.json'), encoding='utf-8') as f:
             full = json.load(f)
-        return self.open(config={'title': 'Mine', 'editable': True}, stub={**full, 'checks': checks or {}}, **k)
+        return self.open(config={'title': 'Mine', 'editable': True}, stub={**full, 'checks': checks or {}, 'links': links or {}}, **k)
 
     @staticmethod
     def check(a, b, x, y):
@@ -284,6 +284,22 @@ class Page(unittest.TestCase):
         panel.locator('[data-hv="rff"]').click()
         page.wait_for_function("!document.querySelector('#panel .tag.hv')")
         self.assertEqual(page.evaluate('window.__st.checks'), {})
+        self.assertEqual(self.errors, [])
+
+    def test_the_evidence_for_a_parent_shows_under_their_name(self):
+        same = {'grade': 'moderate', 'why': 'A baptism fits his age.', 'settle': 'A will naming Walter'}
+        links = {'grades': {'rff': {'grade': 'strong', 'why': 'His birth record names them.'}, 'rfff': same, 'rffm': same, 'rfm': {'grade': 'nonsense'}}}
+        page = self.mine(links=links, size=(375, 760))
+        panel = self.open_person(page, 'Walter Ashgrove')
+        self.assertEqual(panel.locator('.proof summary').all_text_contents(), ['Evidence for both: moderate'])
+        self.assertFalse(panel.get_by_text('A baptism fits his age.').is_visible())
+        self.assertGreaterEqual(panel.locator('.proof summary').bounding_box()['height'], 44)
+        panel.locator('.proof summary').click()
+        self.assertTrue(panel.get_by_text('A baptism fits his age.').is_visible())
+        self.assertIn('What would settle it: A will naming Walter', panel.locator('.proof').text_content())
+        self.shot(page, 'evidence')
+        panel.locator('.li', has_text='Daniel Ashgrove').first.click()
+        self.assertEqual(panel.locator('.proof summary').all_text_contents(), ['Evidence: strong'])
         self.assertEqual(self.errors, [])
 
     def test_a_relative_can_be_verified(self):
