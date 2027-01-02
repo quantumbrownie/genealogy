@@ -134,6 +134,11 @@ The page can edit itself when it runs as a [Claude](https://claude.ai) artifact 
 - Groups lists who is verified and, on a tree you can edit, who isn't yet.
 - `build_shared.py` copies the tags to the shared copy, view only, without the dates. It leaves out any whose names have changed since, or where the person isn't in the shared copy.
 
+**Evidence for each parent.** A line under a parent's name can say how good the evidence is that they belong there. Tap it for the reason. It is separate from `sure`, which is about the person, and from **Human verified**.
+
+- It comes from `links`, one entry (any id) holding `{"rff": {"grade": "moderate", "why": "…", "settle": "…"}}`. The key is the parent's id, and `grade` is `strong`, `moderate` or `speculative`. `settle` says what record would settle it, and can be left out.
+- On a tree you can edit, this is a `links` collection in the database. `build_shared.py` leaves it out of the shared copy.
+
 ## Tests
 
 ```sh
